@@ -1,0 +1,13 @@
+© OpenStreetMap contributors.
+
+Waywise includes local extracts of OpenStreetMap data, obtained through Overpass. The included map data is available under the Open Database Licence (ODbL) 1.0:
+
+https://opendatacommons.org/licenses/odbl/1-0/
+
+OpenStreetMap attribution and copyright information:
+
+https://www.openstreetmap.org/copyright
+
+The Berkeley extract has a December 5, 2026 data timestamp. The Alexandria and Riyadh extracts have December 1, 2026 data timestamps. All three were fetched on December 5, 2026. The application filters and transforms these extracts. Buildings and green space are drawn but not used for routing. The data licence does not assert that any displayed route is safe, complete or accessible.
+
+Preserve these notices with redistributed extracts. These notices apply to map data, not an assertion that the application code has the same licence.

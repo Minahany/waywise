@@ -1,0 +1,790 @@
+@font-face{font-family:"IBM Plex Sans Arabic";font-style:normal;font-weight:400;font-display:swap;src:url(../fonts/plex-arabic-400.woff2) format("woff2");unicode-range:U+0600-06FF, U+0750-077F, U+0870-0891, U+0897-08E1, U+08E3-08FF, U+200C-200E, U+2010-2011, U+204F, U+2E41, U+FB50-FDFF, U+FE70-FE74, U+FE76-FEFC, U+102E0-102FB, U+10E60-10E7E, U+10EC2-10EC7, U+10EC9-10EEE, U+10EF0-10EFF, U+1EE00-1EE03, U+1EE05-1EE1F, U+1EE21-1EE22, U+1EE24, U+1EE27, U+1EE29-1EE32, U+1EE34-1EE37, U+1EE39, U+1EE3B, U+1EE42, U+1EE47, U+1EE49, U+1EE4B, U+1EE4D-1EE4F, U+1EE51-1EE52, U+1EE54, U+1EE57, U+1EE59, U+1EE5B, U+1EE5D, U+1EE5F, U+1EE61-1EE62, U+1EE64, U+1EE67-1EE6A, U+1EE6C-1EE72, U+1EE74-1EE77, U+1EE79-1EE7C, U+1EE7E, U+1EE80-1EE89, U+1EE8B-1EE9B, U+1EEA1-1EEA3, U+1EEA5-1EEA9, U+1EEAB-1EEBB, U+1EEF0-1EEF1}
+@font-face{font-family:"IBM Plex Sans Arabic";font-style:normal;font-weight:500;font-display:swap;src:url(../fonts/plex-arabic-500.woff2) format("woff2");unicode-range:U+0600-06FF, U+0750-077F, U+0870-0891, U+0897-08E1, U+08E3-08FF, U+200C-200E, U+2010-2011, U+204F, U+2E41, U+FB50-FDFF, U+FE70-FE74, U+FE76-FEFC, U+102E0-102FB, U+10E60-10E7E, U+10EC2-10EC7, U+10EC9-10EEE, U+10EF0-10EFF, U+1EE00-1EE03, U+1EE05-1EE1F, U+1EE21-1EE22, U+1EE24, U+1EE27, U+1EE29-1EE32, U+1EE34-1EE37, U+1EE39, U+1EE3B, U+1EE42, U+1EE47, U+1EE49, U+1EE4B, U+1EE4D-1EE4F, U+1EE51-1EE52, U+1EE54, U+1EE57, U+1EE59, U+1EE5B, U+1EE5D, U+1EE5F, U+1EE61-1EE62, U+1EE64, U+1EE67-1EE6A, U+1EE6C-1EE72, U+1EE74-1EE77, U+1EE79-1EE7C, U+1EE7E, U+1EE80-1EE89, U+1EE8B-1EE9B, U+1EEA1-1EEA3, U+1EEA5-1EEA9, U+1EEAB-1EEBB, U+1EEF0-1EEF1}
+@font-face{font-family:"IBM Plex Sans Arabic";font-style:normal;font-weight:700;font-display:swap;src:url(../fonts/plex-arabic-700.woff2) format("woff2");unicode-range:U+0600-06FF, U+0750-077F, U+0870-0891, U+0897-08E1, U+08E3-08FF, U+200C-200E, U+2010-2011, U+204F, U+2E41, U+FB50-FDFF, U+FE70-FE74, U+FE76-FEFC, U+102E0-102FB, U+10E60-10E7E, U+10EC2-10EC7, U+10EC9-10EEE, U+10EF0-10EFF, U+1EE00-1EE03, U+1EE05-1EE1F, U+1EE21-1EE22, U+1EE24, U+1EE27, U+1EE29-1EE32, U+1EE34-1EE37, U+1EE39, U+1EE3B, U+1EE42, U+1EE47, U+1EE49, U+1EE4B, U+1EE4D-1EE4F, U+1EE51-1EE52, U+1EE54, U+1EE57, U+1EE59, U+1EE5B, U+1EE5D, U+1EE5F, U+1EE61-1EE62, U+1EE64, U+1EE67-1EE6A, U+1EE6C-1EE72, U+1EE74-1EE77, U+1EE79-1EE7C, U+1EE7E, U+1EE80-1EE89, U+1EE8B-1EE9B, U+1EEA1-1EEA3, U+1EEA5-1EEA9, U+1EEAB-1EEBB, U+1EEF0-1EEF1}
+@font-face{font-family:"IBM Plex Sans Arabic";font-style:normal;font-weight:400;font-display:swap;src:url(../fonts/plex-arabic-latin-400.woff2) format("woff2");unicode-range:U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD}
+@font-face{font-family:"IBM Plex Sans Arabic";font-style:normal;font-weight:500;font-display:swap;src:url(../fonts/plex-arabic-latin-500.woff2) format("woff2");unicode-range:U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD}
+@font-face{font-family:"IBM Plex Sans Arabic";font-style:normal;font-weight:700;font-display:swap;src:url(../fonts/plex-arabic-latin-700.woff2) format("woff2");unicode-range:U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD}
+@font-face{font-family:"IBM Plex Sans";font-style:normal;font-weight:400 700;font-display:swap;src:url(../fonts/plex-sans-latin.woff2) format("woff2");unicode-range:U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD}
+/* Normalisation. The layout depends on a small set of browser defaults being reset, so this is that reset,
+   written out: box sizing, zeroed margins and borders, media defaults, list and heading resets, form controls
+   inheriting type, and the focus and selection basics. It replaces the framework preflight that used to sit here. */
+*,::before,::after,::backdrop{box-sizing:border-box;border:0 solid;margin:0;padding:0}
+html{line-height:1.5;-webkit-text-size-adjust:100%;-moz-tab-size:4;tab-size:4;-webkit-tap-highlight-color:transparent;font-family:"IBM Plex Sans Arabic",system-ui,sans-serif}
+hr{height:0;color:inherit;border-top-width:1px}
+abbr[title]{text-decoration:underline dotted}
+h1,h2,h3,h4,h5,h6{font-size:inherit;font-weight:inherit}
+a{color:inherit;text-decoration:inherit}
+b,strong{font-weight:bolder}
+code,kbd,samp,pre{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,"Liberation Mono","Courier New",monospace;font-size:1em}
+small{font-size:80%}
+sub,sup{font-size:75%;line-height:0;position:relative;vertical-align:baseline}
+sub{bottom:-.25em}
+sup{top:-.5em}
+table{text-indent:0;border-color:inherit;border-collapse:collapse}
+ol,ul,menu{list-style:none}
+summary{display:list-item}
+img,svg,video,canvas,audio,iframe,embed,object{display:block;vertical-align:middle}
+img,video{max-width:100%;height:auto}
+button,input,select,optgroup,textarea{font:inherit;font-feature-settings:inherit;font-variation-settings:inherit;letter-spacing:inherit;color:inherit;opacity:1;background-color:transparent;border-radius:0}
+textarea{resize:vertical}
+::placeholder{opacity:1;color:currentColor}
+button,input[type=button],input[type=reset],input[type=submit]{appearance:button;-webkit-appearance:button}
+::-webkit-search-decoration{-webkit-appearance:none}
+::-webkit-inner-spin-button,::-webkit-outer-spin-button{height:auto}
+::-webkit-date-and-time-value{min-height:1lh;text-align:inherit}
+::-webkit-datetime-edit{display:inline-flex}
+::-webkit-datetime-edit-fields-wrapper{padding:0}
+::-webkit-calendar-picker-indicator{line-height:1}
+:-moz-ui-invalid{box-shadow:none}
+[hidden]:not([hidden=until-found]){display:none!important}
+::selection{background:var(--brand);color:var(--white)}
+/* the project's own base rules, which the old build carried inside its framework layer */
+html{scroll-behavior:smooth;-webkit-font-smoothing:antialiased;font-size:18px}body{background:var(--bg);color:var(--text);min-width:320px;font-family:IBM Plex Sans Arabic,sans-serif;line-height:1.8}button,select,input{font:inherit}button{cursor:pointer}button:disabled{cursor:wait;opacity:.65}h1,h2,h3,strong{font-weight:700;line-height:1.35}h1{letter-spacing:-.04em;font-size:clamp(2rem,5vw,3.6rem)}h2{font-size:1.45rem}:focus-visible{outline:3px solid var(--medium);outline-offset:3px}
+:root,[data-theme=day]{--brand:#12233f;--bg:#fff;--surface:#f1f4f9;--text:#0b1220;--silver:#5f6a78;--safe:#1b6e3a;--medium:#8a5300;--danger:#b3261e;--unknown:#5a6570;--line:#d8dfe9;--white:#fff;--shadow:0 18px 55px #12233f1a}[data-theme=night]{--brand:#2b4a7e;--bg:#070d17;--surface:#0e1725;--text:#e8ecf3;--silver:#a9b4c4;--safe:#34d399;--medium:#fbbf24;--danger:#f87171;--unknown:#94a3b8;--line:#243247;--white:#fff;--shadow:0 18px 60px #00000047}[data-theme=contrast]{--brand:#ffd400;--bg:#000;--surface:#111;--text:#fff;--silver:#fff;--safe:#00e676;--medium:#ffd400;--danger:#ff5252;--unknown:silver;--line:#fff;--white:#000;--shadow:none}@media(prefers-color-scheme:dark){:root:not([data-theme]){--brand:#2b4a7e;--bg:#070d17;--surface:#0e1725;--text:#e8ecf3;--silver:#a9b4c4;--safe:#34d399;--medium:#fbbf24;--danger:#f87171;--unknown:#94a3b8}}@media(prefers-contrast:more){:root:not([data-theme]){--brand:#ffd400;--bg:#000;--surface:#111;--text:#fff}}.app-shell{background:var(--bg);min-height:100vh;overflow:hidden}.skip-link{z-index:100;background:var(--brand);color:var(--white);border-radius:.5rem;padding:.6rem 1rem;position:fixed;top:.5rem;right:.75rem;transform:translateY(-150%)}.skip-link:focus{transform:none}.topbar{border-bottom:1px solid var(--line);background:var(--bg);align-items:center;gap:2rem;height:5rem;padding:0 clamp(1rem,4vw,4rem);display:flex}@supports (color:color-mix(in lab,red,red)){.topbar{background:color-mix(in srgb,var(--bg) 94%,transparent)}}.topbar{-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);z-index:30;position:relative}.logo-link{flex:none;width:10.5rem;display:flex}.logo-link img{width:100%;height:auto;display:block}.desktop-nav{margin-inline:auto}.nav-tabs{align-items:center;gap:.25rem;display:flex}.nav-tabs button{min-height:48px;color:var(--silver);border-radius:.7rem;padding:.5rem 1rem;font-weight:500;position:relative}.nav-tabs button[aria-selected=true]{color:var(--text);background:var(--surface)}.nav-tabs .tab-dot{display:none}.desktop-actions{align-items:center;gap:.5rem;display:flex}.icon,.icon-button .icon{flex:none;width:1.35rem;height:1.35rem}.icon-button,.menu-button{border:1px solid var(--line);width:48px;height:48px;color:var(--text);border-radius:50%;place-items:center;display:grid}.listen-mini,.contrast-button{border:1px solid var(--line);border-radius:2rem;align-items:center;gap:.45rem;min-height:48px;padding:.4rem .8rem;font-size:.89rem;display:flex}.contrast-button span,.contrast-dot{background:linear-gradient(90deg,var(--text) 50%,var(--bg) 50%);border:1px solid var(--text);border-radius:50%;width:1rem;height:1rem}.menu-button,.bottom-tabs{display:none}main{min-height:70vh}.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;border:0}
+.live-region{clip-path:inset(50%);width:1px;height:1px;position:absolute;overflow:hidden}.hero{background:radial-gradient(circle at 80% 20%,var(--brand),transparent 30%);justify-content:space-between;align-items:end;gap:2rem;max-width:1500px;margin:auto;padding:clamp(2rem,5vw,4.5rem) clamp(1rem,5vw,5rem) 2.3rem;display:flex}@supports (color:color-mix(in lab,red,red)){.hero{background:radial-gradient(circle at 80% 20%,color-mix(in srgb,var(--brand) 7%,transparent),transparent 30%)}}.hero>div:first-child{max-width:48rem}.eyebrow{color:var(--safe);letter-spacing:.02em;margin-bottom:.45rem;font-size:.89rem;font-weight:700}.lead{color:var(--silver);max-width:44rem;margin-top:.6rem;font-size:1.1rem}.confidence{background:var(--surface);border:1px solid var(--line);border-radius:1rem;align-items:center;gap:.8rem;min-width:15rem;padding:.9rem 1rem;display:flex}.confidence div{flex-direction:column;display:flex}.confidence small{color:var(--silver);font-size:.8rem}.pulse{background:var(--safe);width:.7rem;height:.7rem;box-shadow:0 0 0 .35rem var(--safe);border-radius:50%}@supports (color:color-mix(in lab,red,red)){.pulse{box-shadow:0 0 0 .35rem color-mix(in srgb,var(--safe) 18%,transparent)}}.map-layout{grid-template-columns:minmax(22rem,.8fr) minmax(36rem,1.35fr);align-items:start;gap:1.3rem;max-width:1500px;margin:0 auto 4rem;padding:0 clamp(1rem,4vw,4rem);display:grid}.card{background:var(--bg);border:1px solid var(--line);box-shadow:var(--shadow);border-radius:1.25rem}.planner{padding:1.35rem}.fields-pair{grid-template-columns:1fr 48px 1fr;align-items:end;gap:.65rem;display:grid}.fields-pair label,.contribute>label{font-size:.88rem;font-weight:700}.fields-pair select,.contribute select{width:100%;height:3.2rem;color:var(--text);background:var(--surface);border:1px solid var(--line);border-radius:.75rem;margin-top:.35rem;padding:0 .8rem;display:block}.swap{border:1px solid var(--line);border-radius:50%;place-items:center;width:48px;height:48px;margin-bottom:.1rem;display:grid}.hint{color:var(--silver);margin:.4rem 0 1.1rem;font-size:.8rem}.persona-field legend{margin-bottom:.65rem;font-weight:700}.persona-grid{grid-template-columns:1fr 1fr;gap:.6rem;display:grid}.persona{border:1px solid var(--line);cursor:pointer;border-radius:.9rem;grid-template-rows:auto 1fr;grid-template-columns:2.3rem 1fr;align-content:start;gap:.15rem .6rem;min-height:7.1rem;padding:.8rem;transition:all .2s;display:grid}.persona:hover,.persona.selected{border-color:var(--brand);background:var(--brand)}@supports (color:color-mix(in lab,red,red)){.persona:hover,.persona.selected{background:color-mix(in srgb,var(--brand) 7%,var(--bg))}}.persona:hover,.persona.selected{box-shadow:inset 0 0 0 1px var(--brand)}.persona input{opacity:0;position:absolute}.persona-icon{background:var(--surface);width:2.3rem;height:2.3rem;color:var(--brand-ink);border-radius:.7rem;grid-row:1/3;place-items:center;font-size:1.4rem;display:grid}.persona small{color:var(--silver);font-size:.76rem;line-height:1.5}.priority-note{background:var(--surface);border-inline-start:4px solid var(--brand);border-radius:.8rem;margin:1rem 0;padding:.8rem 1rem}.priority-note p{color:var(--silver);font-size:.8rem}.primary{background:var(--brand);min-height:48px;color:var(--white);border-radius:.75rem;justify-content:center;align-items:center;gap:.55rem;padding:.65rem 1.2rem;font-weight:700;display:inline-flex}.calc{width:100%;font-size:1.05rem}.alert{color:var(--danger);background:var(--danger);padding:.7rem .9rem}@supports (color:color-mix(in lab,red,red)){.alert{background:color-mix(in srgb,var(--danger) 9%,var(--bg))}}.alert{border:1px solid var(--danger)}@supports (color:color-mix(in lab,red,red)){.alert{border:1px solid color-mix(in srgb,var(--danger) 35%,transparent)}}.alert{border-radius:.7rem;margin:.7rem 0;font-size:.88rem}.map-card{position:relative;overflow:hidden}.map-toolbar{border-bottom:1px solid var(--line);justify-content:space-between;align-items:center;min-height:4.3rem;padding:.7rem 1rem;display:flex}.map-toolbar>div:first-child{flex-direction:column;display:flex}.map-toolbar small{color:var(--silver);font-size:.76rem}.map-toolbar>div:last-child{gap:.35rem;display:flex}.map-toolbar button{border:1px solid var(--line);border-radius:.55rem;place-items:center;width:42px;height:42px;display:grid}.map-wrap{background:var(--surface);height:34rem;position:relative;overflow:hidden}.map-wrap svg{width:100%;height:100%}.way{color:var(--unknown);cursor:pointer}.way.safe{color:var(--safe)}.way.medium{color:var(--medium)}.way.danger{color:var(--danger)}.way .casing{fill:none;stroke:var(--bg);stroke-width:7px;stroke-linecap:round;stroke-linejoin:round}.way .street{fill:none;stroke:currentColor;stroke-width:4px;stroke-linecap:round;stroke-linejoin:round}.way.medium .street{stroke-dasharray:12 8}.way.danger .street{stroke-width:6px;stroke-dasharray:2 8}.way.unknown .street{stroke-dasharray:20 6 2 6}.way.steps .street{stroke:url(#steps);stroke-width:7px}.way .hit{fill:none;stroke:#0000;stroke-width:16px}.marker{fill:var(--bg);stroke:currentColor;stroke-width:3px;pointer-events:none}.fast-route{fill:none;stroke:var(--silver);stroke-width:7px;stroke-dasharray:12 8;opacity:.8}.chosen-route{fill:none;stroke:var(--brand);stroke-width:9px;stroke-linecap:round;stroke-dasharray:1200;stroke-dashoffset:1200px;animation:1.5s forwards draw}.map-caption{background:var(--bg);color:var(--text);box-shadow:var(--shadow);white-space:nowrap;border-radius:1rem;padding:.25rem .75rem;font-size:.75rem;position:absolute;bottom:.8rem;left:50%;transform:translate(-50%)}.legend{border-top:1px solid var(--line);padding:.8rem 1rem}.legend>strong{font-size:.8rem}.legend>div{grid-template-columns:2rem 1fr 2rem 1fr;align-items:center;gap:.4rem .6rem;display:grid}.legend small{color:var(--silver);font-size:.72rem}.lg{background:currentColor;height:4px}.lg.safe{color:var(--safe)}.lg.medium{color:var(--medium);background:repeating-linear-gradient(90deg,currentColor 0 10px,#0000 10px 16px)}.lg.danger{color:var(--danger);background:repeating-linear-gradient(90deg,currentColor 0 3px,#0000 3px 8px)}.lg.unknown{color:var(--unknown);background:repeating-linear-gradient(90deg,currentColor 0 10px,#0000 10px 14px,currentColor 14px 16px,#0000 16px 20px)}.street-sheet{z-index:4;background:var(--bg);border:1px solid var(--line);width:min(22rem,100% - 2rem);box-shadow:var(--shadow);border-radius:1rem;padding:1rem;position:absolute;bottom:1rem;right:1rem}.sheet-close{place-items:center;width:42px;height:42px;display:grid;position:absolute;top:.7rem;left:.7rem}.street-sheet h2{font-size:1.2rem}.street-sheet dl{grid-template-columns:1fr 1fr;gap:.35rem .8rem;margin:.7rem 0;display:grid}.street-sheet dl div{border-bottom:1px solid var(--line);justify-content:space-between;font-size:.77rem;display:flex}.street-sheet dd{color:var(--silver)}.content-page{max-width:1300px;margin:auto;padding:clamp(2rem,6vw,5rem) clamp(1rem,5vw,5rem) 5rem}.content-page>h1{margin-bottom:2rem}.content-page.narrow{max-width:900px}.empty{text-align:center;justify-items:center;gap:1rem;padding:3rem;display:grid}.empty img{border-radius:1rem;width:5rem}.empty p{max-width:35rem;color:var(--silver)}.route-grid{grid-template-columns:1fr 18rem;align-items:start;gap:1.4rem;display:grid}.route-main{gap:1rem;display:grid}.compare{grid-template-columns:1fr 1fr;gap:.7rem;display:grid}.compare article{background:var(--surface);border:1px solid var(--line);border-radius:1rem;padding:1.2rem;display:grid}.compare article.chosen{background:var(--safe)}@supports (color:color-mix(in lab,red,red)){.compare article.chosen{background:color-mix(in srgb,var(--safe) 8%,var(--bg))}}.compare article.chosen{border-color:var(--safe)}.compare article strong{font-size:1.8rem}.compare article small,.compare article span{color:var(--silver)}.compare>p{text-align:center;color:var(--silver);grid-column:1/-1;font-size:.85rem}.explain,.warnings{padding:1.3rem}.explain h2,.warnings h2{margin-bottom:.55rem}.warnings{border-inline-start:5px solid var(--medium)}.warnings ul{padding-inline-start:1.2rem;list-style:outside}.warnings>strong{color:var(--medium);margin-top:.8rem;display:block}.route-summary{text-align:center;padding:1.3rem;position:sticky;top:6rem}
+/* the two cards compare the facts that actually differ, not the time both routes share */
+.compare article{gap:.4rem;align-content:start}
+.cmp-who{color:var(--silver);font-size:.8rem;font-weight:700}
+.cmp-facts{display:grid;gap:.55rem}
+.cmp-fact{display:flex;flex-wrap:wrap;align-items:baseline;gap:.15rem .4rem}
+.cmp-fact b{font-size:1.2rem;font-weight:800;line-height:1.25}
+.cmp-fact small{flex:1 1 100%;color:var(--silver);font-size:.72rem}
+.cmp-fact em{font-style:normal;color:var(--silver);font-size:.68rem;border:1px solid var(--line);border-radius:999px;padding:.05rem .45rem}
+.cmp-meta{color:var(--silver);font-size:.8rem}
+/* the route page starts with its own title instead of an empty band under the header */
+.content-page.route-page{padding-top:.9rem}.route-summary>.icon{width:4rem;height:4rem;color:var(--brand-ink);margin:1rem auto}.route-badge{background:var(--safe);display:inline-block}@supports (color:color-mix(in lab,red,red)){.route-badge{background:color-mix(in srgb,var(--safe) 12%,var(--bg))}}.route-badge{color:var(--safe);border-radius:1rem;padding:.2rem .7rem;font-size:.77rem}.route-summary p{color:var(--silver);font-size:.87rem}.route-summary dl{margin-top:1rem}.route-summary dl div{border-top:1px solid var(--line);justify-content:space-between;padding:.5rem 0;font-size:.85rem;display:flex}.section-title{justify-content:space-between;align-items:end;margin:1.5rem 0 .8rem;display:flex}.section-title>div:last-child{gap:.5rem;display:flex}.section-title button,.voice-box button{border:1px solid var(--line);border-radius:.7rem;align-items:center;gap:.4rem;min-height:48px;padding:.5rem .8rem;display:flex}.steps ol{gap:.5rem;display:grid}.steps li{background:var(--surface);border-radius:.8rem;grid-template-columns:2.5rem 1fr;gap:.6rem;padding:1rem;display:grid}.steps li>span{background:var(--brand);width:2.3rem;height:2.3rem;color:var(--white);border-radius:50%;place-items:center;font-weight:700;display:grid}.steps li small{color:var(--silver);grid-column:2;font-size:.78rem}.contribute{padding:1.4rem}.question{border-bottom:1px solid var(--line);padding:1rem 0}.question legend{font-weight:700}.question>div{gap:.5rem;margin-top:.5rem;display:flex}.question label{cursor:pointer}.question input{opacity:0;position:absolute}.question span{text-align:center;border:1px solid var(--line);border-radius:.65rem;min-width:6rem;min-height:48px;padding:.45rem .8rem;display:block}.question input:checked+span{background:var(--brand);color:var(--white);border-color:var(--brand)}.voice-box{background:var(--surface);border-radius:.8rem;margin:1rem 0;padding:1rem}.voice-box>div:first-child{flex-direction:column;display:flex}.voice-box p{color:var(--silver);font-size:.8rem}.recording{color:var(--danger);margin-inline-start:.7rem;font-size:.8rem}.text-button{color:var(--brand-ink);text-decoration:underline}.success-msg{color:var(--safe);margin:.7rem 0}.content-page>h2{margin:2rem 0 .7rem}.contrib-list{gap:.5rem;display:grid}.contrib-list article{justify-content:space-between;padding:.8rem 1rem;display:flex}.contrib-list small,.note,.empty-line{color:var(--silver);font-size:.82rem}.problem{background:var(--brand);color:var(--white);border-radius:1.4rem;grid-template-columns:14rem 1fr;align-items:center;gap:2rem;margin-bottom:1.2rem;padding:2rem;display:grid}.problem>div{text-align:center;border-inline-end:1px solid var(--white);flex-direction:column;display:flex}@supports (color:color-mix(in lab,red,red)){.problem>div{border-inline-end:1px solid color-mix(in srgb,var(--white) 30%,transparent)}}.problem strong{font-size:4.5rem}.problem p{font-size:1.15rem}.problem p b{margin-bottom:.3rem;font-size:.8rem;display:block}.about-grid{grid-template-columns:1fr 1fr;gap:1rem;margin:1rem 0 3rem;display:grid}.about-grid .card{padding:1.3rem}.about-grid h2{margin-bottom:.5rem}.stats{grid-template-columns:repeat(7,1fr);gap:.6rem;margin:1rem 0;display:grid}.stats article{padding:.8rem}.stats strong{font-size:1.7rem;display:block}.stats span{min-height:2.8rem;font-size:.72rem;display:block}.stats article>div{background:var(--surface);border-radius:1rem;height:.3rem;margin:.7rem 0;overflow:hidden}.stats i{background:var(--brand);height:100%;display:block}.stats small{color:var(--silver);font-size:.72rem}.thirds{grid-template-columns:repeat(3,1fr)}footer{border-top:1px solid var(--line);color:var(--silver);align-items:center;gap:1rem;padding:2rem clamp(1rem,5vw,5rem);font-size:.8rem;display:flex}footer img{width:7rem}footer span{margin-inline-start:auto}.drawer,.scrim{display:none}@keyframes draw{to{stroke-dashoffset:0}}@media(prefers-reduced-motion:reduce){*,:before,:after{scroll-behavior:auto!important;transition-duration:.01ms!important;animation-duration:.01ms!important;animation-iteration-count:1!important}}@media(max-width:1100px){.desktop-actions{gap:.2rem}.listen-mini,.contrast-button{justify-content:center;width:48px;padding:0;font-size:0}.contrast-button span{display:block}.map-layout{grid-template-columns:1fr}.map-wrap{height:38rem}.stats{grid-template-columns:repeat(4,1fr)}}@media(max-width:1023px){.topbar{height:4.3rem;padding:0 1rem}.logo-link{width:8rem}.desktop-nav,.desktop-actions{display:none}.menu-button{margin-inline-start:auto;display:grid}.bottom-tabs{z-index:25;height:4.3rem;padding-bottom:env(safe-area-inset-bottom);background:var(--bg);border-top:1px solid var(--line);grid-template-columns:repeat(4,1fr);display:grid;position:fixed;bottom:0;left:0;right:0;box-shadow:0 -6px 30px #00000014}.bottom-tabs button{min-height:48px;color:var(--silver);flex-direction:column;justify-content:center;align-items:center;font-size:.75rem;display:flex}.bottom-tabs button[aria-selected=true]{color:var(--brand-ink);font-weight:700}.bottom-tabs .tab-dot{opacity:0;background:currentColor;border-radius:50%;width:.35rem;height:.35rem;margin-bottom:.2rem}.bottom-tabs button[aria-selected=true] .tab-dot{opacity:1}.scrim{z-index:39;background:#0000008c;display:block;position:fixed;top:0;right:0;bottom:0;left:0}.drawer{z-index:40;background:var(--bg);width:min(22rem,88vw);box-shadow:var(--shadow);padding:1rem;display:block;position:fixed;top:0;bottom:0;right:0}.drawer-head{justify-content:space-between;align-items:center;height:4rem;display:flex}.drawer-head img{width:8rem}.drawer .nav-tabs{margin-top:1.5rem;display:grid}.drawer .nav-tabs button{text-align:right;padding:.7rem 1rem}.drawer hr{border-color:var(--line);margin:1rem 0}.drawer>button{align-items:center;gap:.7rem;width:100%;min-height:48px;padding:.5rem 1rem;display:flex}.content-page{padding-bottom:7rem}footer{margin-bottom:4.3rem}.route-grid{grid-template-columns:1fr}.route-summary{grid-row:1;position:static}.map-layout{padding:0 1rem}.hero{align-items:start;padding-inline:1rem}.confidence{display:none}}@media(max-width:700px){html{font-size:16px}.hero{padding-top:2rem}.map-layout{margin-bottom:2rem}.planner{padding:1rem}.fields-pair{grid-template-columns:1fr}.swap{justify-self:center;transform:rotate(90deg)}.persona-grid{grid-template-columns:1fr}.persona{min-height:6rem}.map-wrap{height:29rem}.legend>div{grid-template-columns:2rem 1fr}.map-toolbar small{display:none}.section-title{flex-direction:column;align-items:start;gap:1rem}.section-title>div:last-child{width:100%}.section-title button{flex:1}.question>div{grid-template-columns:repeat(3,1fr);display:grid}.question span{min-width:0}.compare article strong{font-size:1.35rem}.problem{grid-template-columns:1fr;gap:1rem}.problem>div{border-inline-end:0;border-bottom:1px solid var(--white)}@supports (color:color-mix(in lab,red,red)){.problem>div{border-bottom:1px solid color-mix(in srgb,var(--white) 30%,transparent)}}.problem>div{padding-bottom:1rem}.problem strong{font-size:3.5rem}.about-grid,.thirds{grid-template-columns:1fr}.stats{grid-template-columns:repeat(2,1fr)}footer{flex-wrap:wrap}footer span{width:100%;margin:0}.contrib-list article{flex-direction:column}.street-sheet dl{grid-template-columns:1fr}}.fields-pair{grid-template-columns:minmax(0,1fr)!important}.fields-pair label{min-width:0}.fields-pair select,.contribute select{text-overflow:ellipsis;min-width:0;padding-inline:.9rem 2rem}.swap{justify-self:center;transform:rotate(90deg)}h1[tabindex="-1"]:focus,h1[tabindex="-1"]:focus-visible,main[tabindex="-1"]:focus,main[tabindex="-1"]:focus-visible{outline:none}@property --tw-rotate-x{syntax:"*";inherits:false}@property --tw-rotate-y{syntax:"*";inherits:false}@property --tw-rotate-z{syntax:"*";inherits:false}@property --tw-skew-x{syntax:"*";inherits:false}@property --tw-skew-y{syntax:"*";inherits:false}@property --tw-blur{syntax:"*";inherits:false}@property --tw-brightness{syntax:"*";inherits:false}@property --tw-contrast{syntax:"*";inherits:false}@property --tw-grayscale{syntax:"*";inherits:false}@property --tw-hue-rotate{syntax:"*";inherits:false}@property --tw-invert{syntax:"*";inherits:false}@property --tw-opacity{syntax:"*";inherits:false}@property --tw-saturate{syntax:"*";inherits:false}@property --tw-sepia{syntax:"*";inherits:false}@property --tw-drop-shadow{syntax:"*";inherits:false}@property --tw-drop-shadow-color{syntax:"*";inherits:false}@property --tw-drop-shadow-alpha{syntax:"<percentage>";inherits:false;initial-value:100%}@property --tw-drop-shadow-size{syntax:"*";inherits:false}
+/* Fixes on top of the generated stylesheet (styles.css is the compiled Figma Make CSS). */
+.fields-pair{grid-template-columns:minmax(0,1fr)!important}
+.fields-pair label{min-width:0}
+.fields-pair select,.contribute select{min-width:0;text-overflow:ellipsis;padding-inline:.9rem 2rem}
+.swap{justify-self:center;transform:rotate(90deg)}
+h1[tabindex="-1"]:focus,h1[tabindex="-1"]:focus-visible,main[tabindex="-1"]:focus,main[tabindex="-1"]:focus-visible{outline:none}
+
+/* ---- map label: a deliberate header chip ---- */
+.map-toolbar{background:linear-gradient(180deg,var(--surface),var(--bg));padding:.8rem 1rem}
+.map-toolbar>div.map-label{flex-direction:row;align-items:center;gap:.75rem;padding:.4rem 1rem .4rem .45rem;background:var(--bg);border:1px solid var(--line);border-radius:999px;box-shadow:0 2px 10px #12233f14}
+.map-pin{display:grid;place-items:center;flex:none;width:2.3rem;height:2.3rem;border-radius:50%;background:var(--brand);color:var(--white)}
+.map-pin .icon{width:1.2rem;height:1.2rem}
+.map-label-text{display:flex;flex-direction:column;line-height:1.25}
+.map-label-text strong{font-size:1.05rem;letter-spacing:-.01em}
+.map-toolbar .map-label small{display:block;margin-top:.1rem;font-size:.74rem;letter-spacing:.01em}
+@media(max-width:700px){.map-toolbar{padding:.65rem .75rem}.map-label-text strong{font-size:.98rem}.map-toolbar .map-label small{font-size:.68rem}}
+
+/* ---- language button ---- */
+.lang-button{display:inline-flex;align-items:center;gap:2px;min-height:48px;padding:5px;border:1px solid var(--line);border-radius:999px;background:var(--bg);color:var(--text);flex:none;transition:border-color .2s}
+.lang-button:hover{border-color:var(--brand)}
+.lg-opt{display:grid;place-items:center;min-width:2.3rem;height:2.3rem;padding:0 .4rem;border-radius:999px;font-size:.85rem;font-weight:700;letter-spacing:.02em;transition:background-color .25s,color .25s}
+.lg-opt.on{background:var(--brand);color:var(--white)}
+.topbar>.lang-button{margin-inline-start:0}
+@media(max-width:1023px){.lang-button{margin-inline-start:auto}.lang-button+.menu-button{margin-inline-start:.5rem}}
+
+/* ---- hover/active transitions on the nav ---- */
+.nav-tabs button,.bottom-tabs button,.icon-button,.listen-mini,.contrast-button{transition:background-color .25s,color .25s,border-color .25s}
+.nav-tabs button:hover{background:var(--surface);color:var(--text)}
+.topbar,.app-shell,.card,.persona,.planner,.map-wrap,footer{transition:background-color .4s,color .4s,border-color .4s}
+
+/* ---- English / left-to-right ---- */
+[dir=ltr] body{font-family:"IBM Plex Sans","IBM Plex Sans Arabic",system-ui,sans-serif}
+[dir=ltr] .skip-link{right:auto;left:.75rem}
+[dir=ltr] .drawer{right:auto;left:0}
+[dir=ltr] .drawer .nav-tabs button{text-align:left}
+[dir=ltr] .street-sheet{right:auto;left:1rem}
+[dir=ltr] .sheet-close{left:auto;right:.7rem}
+[dir=ltr] h1{letter-spacing:-.03em}
+[dir=ltr] .map-toolbar>div.map-label{flex-direction:row;padding:.4rem 1rem .4rem .45rem}
+
+/* ---- page, language and mode transitions (View Transitions API) ---- */
+::view-transition-old(root),::view-transition-new(root){animation-duration:.45s;animation-timing-function:cubic-bezier(.4,0,.2,1)}
+html[data-vt=tab] main{view-transition-name:page}
+html[data-vt=tab]::view-transition-old(root),html[data-vt=tab]::view-transition-new(root){animation:none}
+html[data-vt=tab]::view-transition-old(page){animation:.2s ease both vt-out}
+html[data-vt=tab]::view-transition-new(page){animation:.45s .05s cubic-bezier(.2,.7,.2,1) both vt-in-up}
+html[data-vt=lang]::view-transition-old(root){animation:.28s ease both vt-out-x}
+html[data-vt=lang]::view-transition-new(root){animation:.5s .05s cubic-bezier(.2,.7,.2,1) both vt-in-x}
+html[data-vt=mode]::view-transition-old(root),html[data-vt=mode]::view-transition-new(root){animation-duration:.6s}
+@keyframes vt-out{to{opacity:0}}
+@keyframes vt-in-up{from{opacity:0;transform:translateY(16px)}}
+@keyframes vt-out-x{to{opacity:0;transform:translateX(calc(var(--vtx) * -1))}}
+@keyframes vt-in-x{from{opacity:0;transform:translateX(var(--vtx))}}
+@media(prefers-reduced-motion:reduce){::view-transition-group(*),::view-transition-old(*),::view-transition-new(*){animation:none!important}}
+
+/* ---- map: cartographic style (all drawn from the area data files, no tiles) ---- */
+[data-theme=day],:root{--land:#e3dfd6;--bld:#efece5;--bld-line:#cbc5b8;--green:#cfe2c0;--rd-fill:#fff;--rd-major:#fff;--rd-case:#b3aea3;--major-case:#8f8a80;--fp-fill:#fbfaf7;--fp-case:#c9c4b8;--path-c:#8f9aa8;--cycle-c:#6fae93;--steps-c:#7d8798;--lbl:#2f3846;--route:#1d5fd1}
+[data-theme=night]{--land:#0d1520;--bld:#142030;--bld-line:#1e2e44;--green:#112a1f;--rd-fill:#2f4260;--rd-major:#3b5173;--rd-case:#04070c;--major-case:#04070c;--fp-fill:#22324a;--fp-case:#0d1520;--path-c:#566983;--cycle-c:#3f7d63;--steps-c:#8ea2bd;--lbl:#c3d1e4;--route:#5b9bff}
+[data-theme=contrast]{--land:#000;--bld:#161616;--bld-line:#6a6a6a;--green:#0b2e16;--rd-fill:#3a3a3a;--rd-major:#454545;--rd-case:#a8a8a8;--major-case:#d8d8d8;--fp-fill:#888;--fp-case:#000;--path-c:#bbb;--cycle-c:#00e676;--steps-c:#fff;--lbl:#fff;--route:#00b0ff}
+.map-wrap{background:var(--land);transition:background-color .4s}
+.rd-case path,.rd-fill path,.sw path,.ov path,.route-layer path,.sel-ring,.hit{fill:none;stroke-linecap:round;stroke-linejoin:round}
+.rd-case path,.rd-fill path,.ov-layer,.route-layer,.mk-layer,.pins,.rd-names,.sel-ring{pointer-events:none}
+.rc-P,.rc-S{stroke:var(--major-case)}.rc-T,.rc-U,.rc-R,.rc-L,.rc-V,.rc-D{stroke:var(--rd-case)}
+.rf-P,.rf-S{stroke:var(--rd-major)}.rf-T,.rf-U,.rf-R,.rf-L,.rf-V,.rf-D{stroke:var(--rd-fill)}
+.rc-F{stroke:var(--fp-case)}.rf-F{stroke:var(--fp-fill)}
+.rc-A,.rc-C,.rc-X{stroke:none}
+.rf-A{stroke:var(--path-c);stroke-dasharray:3 3.2;stroke-linecap:butt}
+.rf-C{stroke:var(--cycle-c)}
+.rf-X{stroke:var(--steps-c);stroke-dasharray:1.3 1.9;stroke-linecap:butt}
+.rd-name{font-size:9px;font-weight:600;letter-spacing:.06em;fill:var(--lbl);paint-order:stroke;stroke:var(--land);stroke-width:3px;stroke-linejoin:round}
+.sel-ring{stroke:var(--brand);stroke-opacity:.3}
+.hit{stroke:transparent;stroke-width:14px;cursor:pointer}
+.way-hit:hover .hit{stroke:var(--brand);stroke-opacity:.16}
+/* accessibility layer: soft halo + a line along the centreline, one marker family for hazards */
+.ov.safe{color:var(--safe)}.ov.medium{color:var(--medium)}.ov.danger{color:var(--danger)}.ov.unknown{color:var(--unknown)}
+.ov-halo{stroke:currentColor;stroke-opacity:.22;stroke-width:calc(var(--ow,3px) + 6px)}
+.ov-line{stroke:currentColor;stroke-width:var(--ow,3px)}
+.ov.medium .ov-line{stroke-dasharray:7 5;stroke-linecap:butt}
+.ov.unknown .ov-line{stroke-width:1.6px;stroke-dasharray:.1 6.5;stroke-opacity:.38}
+.ov-stripe{stroke:var(--white);stroke-width:1.1px;stroke-dasharray:1.6 5;stroke-linecap:butt}
+.mk circle{fill:var(--danger);stroke:var(--bg);stroke-width:2.2px}
+.mk path{fill:none;stroke:var(--white);stroke-width:1.9px;stroke-linecap:round}
+/* route */
+.chosen-case{stroke:var(--bg);stroke-width:13px}
+.chosen-route{stroke:var(--route);stroke-width:8.5px;stroke-dasharray:none;stroke-dashoffset:0;animation:none;stroke-opacity:.92}
+.fast-route{stroke:var(--silver);stroke-width:5px;stroke-dasharray:2 7;stroke-opacity:.9}
+.pin-start{fill:var(--bg);stroke:var(--route);stroke-width:3.4px}
+.pin-end{fill:var(--route);stroke:var(--bg);stroke-width:2.6px}
+.pin-end-dot{fill:var(--bg)}
+/* legend */
+.legend>div.lg-list{display:flex;flex-wrap:wrap;gap:.5rem 1.2rem;align-items:center}
+.lg-item{display:inline-flex;align-items:center;gap:.45rem}
+.lg-item small{color:var(--silver);font-size:.74rem}
+.sw{width:38px;height:16px;flex:none;background:var(--land);border-radius:5px}
+.sw .chosen-route,.sw .chosen-case,.sw .fast-route{animation:none}
+
+/* ---- buildings and green space, hover/selected marker ---- */
+.areas path{stroke-linejoin:round;pointer-events:none}
+.ar-B{fill:var(--bld);stroke:var(--bld-line);stroke-width:.7px}
+.ar-G{fill:var(--green);stroke:none}
+.mk circle{fill:var(--unknown)}
+.mk.safe circle{fill:var(--safe)}.mk.medium circle{fill:var(--medium)}.mk.danger circle{fill:var(--danger)}
+.mk-hover{display:none;pointer-events:none}
+.way-hit:hover .mk-hover{display:block}
+
+footer.site-footer{display:block;padding:2.5rem clamp(1rem,5vw,5rem) 1.2rem;background:var(--surface);font-size:.85rem}
+.foot-grid{display:grid;grid-template-columns:1.2fr .8fr 1.4fr 1.1fr;gap:2rem;max-width:1500px;margin:0 auto}
+.site-footer h2{font-size:.8rem;color:var(--text);margin-bottom:.6rem;letter-spacing:.02em}
+.site-footer img{width:8rem}.foot-brand p{margin-top:.6rem}
+.foot-links ul{display:grid;gap:.1rem}.foot-links button{min-height:44px;color:var(--silver);text-align:start;padding:0}
+.foot-links button:hover{color:var(--text);text-decoration:underline}
+.site-footer .foot-base{display:flex;flex-wrap:wrap;justify-content:space-between;gap:.5rem 1rem;margin:2rem auto 0;padding-top:1rem;border-top:1px solid var(--line);max-width:1500px}
+.site-footer .foot-base span{margin:0;width:auto}
+.team-card{display:flex;align-items:center;gap:.8rem}
+.team-card .avatar{flex:none;width:2.8rem;height:2.8rem;border-radius:50%;background:var(--brand);color:var(--white);display:grid;place-items:center;font-weight:700}
+.team-card strong{display:block;color:var(--text)}.team-card small{color:var(--silver);font-size:.8rem}
+.dev-card{padding:1.3rem;margin-bottom:3rem}.dev-card h2{margin-bottom:.8rem}.dev-card p{margin-top:.8rem;color:var(--silver)}
+@media(max-width:1023px){footer.site-footer{margin-bottom:4.3rem}.foot-grid{grid-template-columns:1fr 1fr}}
+@media(max-width:700px){.foot-grid{grid-template-columns:1fr;gap:1.5rem}}
+
+.site-footer .foot-note{max-width:1500px;margin:1.5rem auto 0;font-size:.78rem;color:var(--silver)}
+.site-footer .foot-note+.foot-base{margin-top:.8rem}
+.problem-list{padding:1.5rem;margin-bottom:1.2rem}
+.problem-list h2{margin-bottom:1rem}
+.problem-list ul{display:grid;grid-template-columns:repeat(4,1fr);gap:.8rem}
+.problem-list li{background:var(--surface);border-radius:1rem;padding:1rem;display:grid;align-content:start;gap:.2rem}
+.problem-list li strong{font-size:2.4rem;color:var(--text);line-height:1.2}
+.problem-list li span{color:var(--silver);font-size:.85rem;line-height:1.6}
+.problem-list .problem-close{margin-top:1.1rem;font-weight:700}
+@media(max-width:1023px){.problem-list ul{grid-template-columns:1fr 1fr}}
+@media(max-width:700px){.problem-list ul{grid-template-columns:1fr}}
+
+.problem-list>p{max-width:60rem;margin-bottom:.8rem}
+.problem-list .pl-lead{font-size:1.1rem;font-weight:500}
+.problem-list ul{margin-top:1.2rem}
+.problem-list .sources{margin:1rem 0 0;font-size:.72rem;color:var(--silver)}
+.problem-list .sources a{text-decoration:underline}
+
+.area-picker{display:flex;align-items:center;gap:.5rem;flex-wrap:wrap;padding:.7rem 1rem;border-bottom:1px solid var(--line);background:var(--surface)}
+.area-label{font-size:.8rem;font-weight:700;color:var(--silver);margin-inline-end:.2rem}
+.area-picker button{display:flex;flex-direction:column;align-items:flex-start;min-height:48px;padding:.3rem .9rem;border:1px solid var(--line);border-radius:.8rem;background:var(--bg);color:var(--text);line-height:1.25;text-align:start}
+.area-picker button small{font-size:.7rem;color:var(--silver)}
+.area-picker button .area-city{font-weight:700;font-size:.9rem}
+.area-picker button.on{background:var(--brand);border-color:var(--brand);color:var(--white)}
+.area-picker button.on small{color:var(--white);opacity:.85}
+@media(max-width:700px){.area-picker{padding:.6rem .7rem;gap:.4rem}.area-picker .area-label{width:100%}.area-picker button{flex:1;padding:.3rem .5rem}}
+
+/* ---- steps: the state of the street on every step ---- */
+.steps li .step-body{display:grid;gap:.45rem;min-width:0}
+.steps li .step-body>p{font-size:.95rem}
+.chips{display:flex;flex-wrap:wrap;gap:.3rem}
+.chip{display:inline-flex;align-items:center;border:1px solid var(--line);border-radius:999px;padding:.05rem .55rem;font-size:.72rem;line-height:1.7;color:var(--silver);background:var(--bg);white-space:nowrap}
+.chip.ok{color:var(--safe);border-color:var(--safe)}
+.chip.warn{color:var(--medium);border-color:var(--medium)}
+.chip.bad{color:var(--danger);border-color:var(--danger)}
+.chip.unk{color:var(--unknown);border-style:dashed}
+@supports (color:color-mix(in lab,red,red)){
+  .chip.ok{background:color-mix(in srgb,var(--safe) 8%,var(--bg))}
+  .chip.warn{background:color-mix(in srgb,var(--medium) 10%,var(--bg))}
+  .chip.bad{background:color-mix(in srgb,var(--danger) 8%,var(--bg))}
+}
+.step-warn{display:inline-flex;align-items:center;gap:.35rem;font-size:.76rem;font-weight:700}
+.step-warn .icon{width:1rem;height:1rem;flex:none}
+.step-warn.bad{color:var(--danger)}
+.step-warn.unk{color:var(--unknown)}
+
+/* ---- the sentence that says what the route bought ---- */
+.compare>p.bought{color:var(--text);font-size:1.05rem;font-weight:700;line-height:1.65;text-align:start;margin-top:.2rem}
+@media(max-width:700px){.compare>p.bought{font-size:.98rem}}
+
+/* ---- contribute: copy a contribution ---- */
+.contrib-list article{align-items:center;gap:.7rem}
+.contrib-list article>div{display:grid;gap:.15rem;min-width:0}
+.copy-btn{display:inline-flex;align-items:center;gap:.4rem;min-height:44px;padding:.35rem .8rem;border:1px solid var(--line);border-radius:.7rem;font-size:.82rem;flex:none;background:var(--bg);color:var(--text)}
+.copy-btn:hover{border-color:var(--brand);color:var(--brand-ink)}
+.copy-btn .icon{width:1.05rem;height:1.05rem}
+.copied{color:var(--safe);font-size:.78rem;font-weight:700}
+
+/* ---- about: how it works in four steps ---- */
+.how-strip{display:grid;grid-template-columns:repeat(4,1fr);gap:.7rem;margin:0 0 1.4rem}
+.how-strip li{display:grid;grid-template-columns:2rem 1fr;gap:.6rem;align-items:start;background:var(--surface);border:1px solid var(--line);border-radius:1rem;padding:.9rem}
+.how-strip li>span{display:grid;place-items:center;width:2rem;height:2rem;border-radius:50%;background:var(--brand);color:var(--white);font-weight:700;font-size:.85rem}
+.how-strip strong{display:block;font-size:.95rem;margin-bottom:.15rem}
+.how-strip p{color:var(--silver);font-size:.8rem;line-height:1.6}
+@media(max-width:1100px){.how-strip{grid-template-columns:1fr 1fr}}
+@media(max-width:700px){.how-strip{grid-template-columns:1fr}.contrib-list article{align-items:flex-start}}
+
+/* ==== fold, data chip, equal persona cards, map key, contribute action, About bars, recalc line ==== */
+
+/* (2) the real-data line reads as a chip under the heading, not a card in dead space */
+.hero{flex-direction:column;align-items:stretch;gap:0}
+.hero .data-chip{align-self:flex-start;display:inline-flex;align-items:center;gap:.55rem;margin-top:1.1rem;padding:.4rem .9rem;border:1px solid var(--line);border-radius:999px;background:var(--surface);color:var(--text);font-size:.84rem;font-weight:700;line-height:1.5}
+.hero .data-chip .pulse{flex:none}
+
+/* (3) persona cards: equal height, text aligned the same way in each */
+.persona-grid{align-items:stretch;grid-auto-rows:1fr}
+.persona{align-content:start}
+.persona strong,.persona small{align-self:start;display:block}
+
+/* (4) the map key lives behind a button in the map corner, closed by default */
+.legend-btn{position:absolute;top:.7rem;inset-inline-end:.7rem;z-index:6;width:2.5rem;height:2.5rem;display:grid;place-items:center;border:1px solid var(--line);border-radius:50%;background:var(--bg);color:var(--text);box-shadow:var(--shadow);font:inherit;font-size:1.05rem;font-weight:700;line-height:1;cursor:pointer}
+.legend-btn:hover,.legend-btn[aria-expanded=true]{background:var(--brand);border-color:var(--brand);color:var(--white)}
+.legend-btn:focus-visible{outline:3px solid var(--brand);outline-offset:3px}
+.legend-panel{position:absolute;top:3.5rem;inset-inline-end:.7rem;z-index:6;width:min(20rem,calc(100% - 1.4rem));display:grid;gap:.5rem;padding:.8rem .9rem;border:1px solid var(--line);border-radius:.9rem;background:var(--bg);box-shadow:var(--shadow)}
+.legend-panel[hidden]{display:none}
+.legend-panel>strong{font-size:.78rem;letter-spacing:.01em}
+.legend-panel .lg-list{display:grid;gap:.4rem}
+.legend-panel .lg-item small{color:var(--text);font-size:.76rem}
+.legend-panel .sw{width:34px;height:14px}
+
+/* (5) the contribute action is the card's primary action, inside the padding */
+form.contribute .submit{width:100%;margin-top:1.3rem;min-height:3.3rem;font-size:1.02rem}
+
+/* (6) About: real bars, with a track you can see (the track used to be the card colour) */
+.stats article>div{height:.5rem;margin:.55rem 0;background:color-mix(in srgb,var(--line) 70%,var(--bg));border-radius:999px}
+.stats i{background:var(--brand);border-radius:999px;min-width:.4rem}
+
+/* (7) the line that appears when a persona change clears the route on screen */
+.recalc-hint{margin:0 0 .55rem;padding:.3rem .65rem;border-inline-start:3px solid var(--medium);border-radius:.6rem;background:color-mix(in srgb,var(--medium) 12%,var(--surface));color:var(--text);font-size:.82rem;font-weight:700;line-height:1.45}
+.recalc-hint:empty{display:none}
+
+/* (1) the fold at 1366x768 and 1280x800: map, the whole form and the button, without scrolling */
+@media (min-width:1024px){
+  .topbar{height:4.2rem}
+  .hero{padding:.6rem clamp(1rem,4vw,4rem) .65rem}
+  .hero>div:first-child{max-width:52rem}
+  .hero .eyebrow{margin-bottom:.25rem;font-size:.8rem}
+  .hero h1{font-size:clamp(1.65rem,2vw,2rem);line-height:1.18}
+  .hero .lead{margin-top:.25rem;max-width:58rem;font-size:.94rem;line-height:1.55}
+  .hero .data-chip{margin-top:.35rem;padding:.2rem .7rem;font-size:.78rem}
+  .map-layout{grid-template-columns:minmax(23rem,.98fr) minmax(28rem,1.06fr);gap:1.1rem;margin-bottom:2.5rem}
+  .planner{padding:.9rem}
+  .fields-pair{grid-template-columns:minmax(0,1fr) 44px minmax(0,1fr)!important;gap:.5rem}
+  .fields-pair label{font-size:.82rem;margin-top:0}
+  .fields-pair select{height:2.5rem;margin-top:.2rem}
+  .planner .hint{margin:.2rem 0 .4rem;font-size:.74rem}
+  .persona-field legend{margin-bottom:.35rem;font-size:.83rem}
+  .persona-grid{gap:.45rem}
+  .persona{min-height:0;padding:.45rem .55rem;gap:.05rem .45rem;border-radius:.8rem}
+  .persona-icon{width:2rem;height:2rem;font-size:1.2rem;border-radius:.6rem}
+  .persona strong{font-size:.84rem;line-height:1.35}
+  .persona small{font-size:.73rem;line-height:1.32}
+  .priority-note{display:flex;flex-wrap:wrap;align-items:baseline;gap:.05rem .4rem;margin:.3rem 0;padding:.22rem .5rem}
+  .priority-note strong{font-size:.78rem}
+  .priority-note p{flex:1 1 12rem;margin:0;font-size:.74rem;line-height:1.4}
+  .calc{min-height:2.65rem;font-size:.96rem}
+}
+
+/* 17c. 1024x768 and 1152x864 laptops: the same layout, tightened so the form and the button still fit */
+@media (min-width:1024px) and (max-width:1279px){
+  html{font-size:17px}
+  .hero{padding:.35rem clamp(1rem,4vw,4rem) .4rem}
+  .hero h1{font-size:1.55rem}
+  .hero .lead{margin-top:.15rem;font-size:.9rem;line-height:1.5}
+  .hero .data-chip{margin-top:.25rem}
+  .planner{padding:.8rem}
+  .map-layout{gap:.9rem}
+}
+
+/* 17d. the narrowest laptops (1024 wide): one small step smaller again */
+@media (min-width:1024px) and (max-width:1099px){
+  html{font-size:16.4px}
+  .persona small{font-size:.72rem;line-height:1.3}
+  .priority-note p{font-size:.72rem;line-height:1.35}
+  /* the street names must not be cut in half at this width */
+  .fields-pair{grid-template-columns:minmax(0,1fr) 40px minmax(0,1fr)!important;gap:.4rem}
+  .fields-pair select{padding-inline:.5rem 1.4rem;font-size:.86rem}
+}
+
+/* ==== ready examples, result strip, candidates, gaps, cost panel, states, phone ==== */
+
+/* 17. ready examples */
+.presets{display:flex;flex-wrap:wrap;align-items:center;gap:.4rem;margin-bottom:.7rem}
+.presets-label{font-size:.78rem;font-weight:700;color:var(--silver)}
+.presets button{min-height:38px;padding:.25rem .7rem;border:1px solid var(--line);border-radius:999px;background:var(--surface);color:var(--text);font-size:.78rem;font-weight:700;cursor:pointer}
+.presets button:hover{border-color:var(--brand);color:var(--brand-ink)}
+@media(min-width:1024px){.presets{margin-bottom:.5rem}.presets button{min-height:34px;font-size:.75rem;padding:.2rem .6rem}}
+
+/* 17b. below 1280px the examples are one compact row instead of wrapping chips */
+.presets-compact{display:none}
+@media(max-width:1279px){
+  .presets-compact{display:flex;align-items:center;gap:.5rem;margin-bottom:.5rem}
+  .presets-compact>span{font-size:.78rem;font-weight:700;color:var(--silver);flex:none}
+  .presets-compact select{flex:1;min-width:0;height:2.4rem;padding:0 .6rem;border:1px solid var(--line);border-radius:.7rem;background:var(--surface);color:var(--text);font-size:.82rem;font-weight:700;text-overflow:ellipsis}
+  .presets{display:none}
+}
+
+/* 1. the one-line result in the map header: the same numbers, above the fold */
+.map-quick{display:flex;align-items:center;gap:.45rem;padding:.4rem 1rem;border-top:1px solid var(--line);border-bottom:1px solid var(--line);background:var(--surface);font-size:.78rem;line-height:1.45;color:var(--silver);white-space:nowrap;overflow:hidden}
+.map-quick .qi{display:inline-flex;align-items:baseline;gap:.25rem}
+.map-quick b{color:var(--text);font-size:.95rem;font-variant-numeric:tabular-nums}
+.map-quick .dot{color:var(--silver);font-style:normal;opacity:.6;font-size:.9rem}
+@media(max-width:1150px){.map-quick{font-size:.74rem;gap:.35rem;padding:.35rem .8rem}.map-quick b{font-size:.9rem}}
+@media(max-width:700px){.map-quick{display:none}}
+
+/* 1+2. the result strip under the map */
+.map-result{border-top:1px solid var(--line);padding:.7rem 1rem .9rem;display:grid;gap:.5rem;background:var(--surface)}
+.map-result dl{display:grid;grid-template-columns:repeat(3,1fr);gap:.5rem;margin:0}
+.map-result dl>div{display:grid;gap:.1rem}
+.map-result dt{font-size:.72rem;color:var(--silver)}
+.map-result dd{margin:0;font-weight:700;font-size:1rem}
+.map-result .trade{margin:0;font-size:.82rem;line-height:1.5;color:var(--text)}
+/* the map card is a column with the one-line result ordered above the map, while the markup keeps the
+   map before the result: on the phone the result moves under the map and the reading order still
+   follows the visual order */
+.map-card{display:flex;flex-direction:column}
+.map-card>*{flex:none}
+.map-card .map-wrap{order:1}
+.map-card .map-quick{order:0}
+.map-card .map-result{order:2}
+.link-btn{align-self:start;min-height:36px;padding:.2rem 0;border:0;background:none;color:var(--route);font-weight:700;font-size:.82rem;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+
+/* 3+4. candidates, reasons, gaps */
+.cand-list{display:grid;grid-template-columns:1fr 1fr;gap:.6rem;margin:.8rem 0;padding:0;list-style:none}
+.cand-list li{display:grid;gap:.15rem;padding:.7rem .8rem;border:1px solid var(--line);border-radius:.8rem;background:var(--surface)}
+.cand-list li.on{border-color:var(--brand);box-shadow:inset 0 0 0 1px var(--brand)}
+.cand-list span{font-size:.78rem;color:var(--silver)}
+.cand-list strong{font-size:1.3rem}
+.cand-list small{color:var(--silver);font-size:.78rem}
+.why-list{margin:.6rem 0 0;padding-inline-start:1.1rem;display:grid;gap:.3rem;font-size:.9rem}
+.gaps ul{display:grid;grid-template-columns:repeat(5,1fr);gap:.5rem;margin:.7rem 0 0;padding:0;list-style:none}
+.gaps li{display:grid;gap:.1rem;padding:.6rem;border:1px solid var(--line);border-radius:.7rem;background:var(--surface)}
+.gaps li strong{font-size:1.15rem}
+.gaps li span{font-size:.72rem;color:var(--silver);line-height:1.45}
+@media(max-width:900px){.gaps ul{grid-template-columns:1fr 1fr}.cand-list{grid-template-columns:1fr}}
+
+/* 5. the cost function panel */
+.cost-grid{display:grid;grid-template-columns:1fr 1fr;gap:.8rem;margin:.9rem 0}
+.cost-table{width:100%;border-collapse:collapse;font-size:.8rem}
+.cost-table caption{text-align:start;font-weight:700;font-size:.85rem;padding-bottom:.35rem}
+.cost-table th,.cost-table td{text-align:start;padding:.3rem .35rem;border-bottom:1px solid var(--line);vertical-align:top}
+.cost-table thead th{font-size:.72rem;color:var(--silver);font-weight:700}
+.cost-table td:nth-child(2){white-space:nowrap;font-weight:700;font-variant-numeric:tabular-nums}
+@media(max-width:900px){.cost-grid{grid-template-columns:1fr}}
+
+/* 14. drawn persona icons and a check on the chosen card */
+.persona{position:relative}
+.persona-icon .icon{width:1.35rem;height:1.35rem}
+.persona-check{position:absolute;top:.45rem;inset-inline-end:.45rem;width:1.35rem;height:1.35rem;border-radius:50%;background:var(--brand);color:var(--white);display:grid;place-items:center}
+.persona-check .icon{width:.9rem;height:.9rem;stroke-width:3}
+
+/* 11. contribution progress and the before/after */
+.contrib-progress{margin:.9rem 0 0;font-size:.82rem;font-weight:700;color:var(--silver)}
+.contrib-delta{margin:1rem 0 0;padding:.8rem .9rem;border:1px solid var(--brand);border-radius:.8rem;background:color-mix(in srgb,var(--brand) 7%,var(--surface))}
+.contrib-delta h2{font-size:.95rem;margin-bottom:.3rem}
+.contrib-delta p{margin:0 0 .5rem;font-size:.85rem;line-height:1.6}
+
+/* 13. listen state */
+.listen-state{margin:.7rem 0 0;font-size:.84rem;font-weight:700;color:var(--brand-ink)}
+
+/* 16. one focus ring everywhere, clearly visible */
+:where(a,button,select,input,textarea,[tabindex]):focus-visible{outline:3px solid var(--brand);outline-offset:3px;border-radius:.4rem}
+[data-theme=contrast] :where(a,button,select,input,textarea,[tabindex]):focus-visible{outline:3px solid var(--text);outline-offset:3px}
+
+/* 15. header: one height, one radius */
+.topbar .icon-button,.topbar .listen-mini,.topbar .contrast-button,.topbar .lang-button,.topbar .menu-button{height:48px;min-height:48px;border-radius:2rem}
+.lg-opt{min-width:0;padding:0 .55rem;font-size:.82rem}
+@media(max-width:1023px){.lg-opt{font-size:.76rem;padding:0 .35rem}}
+
+/* 2. the two route lines stay apart in every mode */
+.fast-route{stroke:var(--silver);stroke-dasharray:3 6;stroke-width:4.5px}
+[data-theme=night] .fast-route{stroke:#c8d2e0}
+[data-theme=contrast] .fast-route{stroke:#ffffff;stroke-width:5px}
+.chosen-route{stroke:var(--route);stroke-width:9px}
+
+/* 6+7. phone: the map comes first, the action stays in reach */
+@media(max-width:700px){
+  .map-layout{display:flex;flex-direction:column;gap:1rem}
+  .map-card{order:-1}
+  /* the whole map card, result included, sits above the fixed tab bar at rest: the map panel
+     takes whatever height is left after the top bar, the short hero, the area row, the toolbar,
+     the one-line result, the trade sentence, the tab bar and the home-indicator inset
+     (34.25rem = those parts plus the 4.3rem bar) */
+  .map-card{display:flex;flex-direction:column}
+  .map-card>*{flex:none}
+  .map-card .map-wrap{order:1}
+  .map-card .map-quick{order:2;display:flex}
+  .map-card .map-result{order:3;border-top:0;padding:.45rem 1rem .55rem;gap:0}
+  .map-card .map-result dl,.map-card .map-result .link-btn{display:none}
+  .map-card .map-result .trade{font-size:.78rem;line-height:1.45}
+  .map-wrap{height:17.5rem;min-height:8rem}
+  .map-wrap{height:min(17.5rem,calc(100dvh - 34.25rem))}
+  /* the phone hero keeps the promise in one line instead of a paragraph, and hands the rest to the map */
+  .hero{padding:.55rem 1rem .6rem}
+  .hero .eyebrow,.hero .lead{display:none}
+  .hero .lead-short{display:block;margin-top:.25rem;font-size:.74rem;line-height:1.45;color:var(--silver);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .hero h1{font-size:1.4rem}
+  .hero .data-chip{margin-top:.2rem}
+  .calc{position:sticky;bottom:calc(5rem + env(safe-area-inset-bottom));z-index:20;box-shadow:0 10px 26px #0000002e}
+  footer.site-footer{margin-bottom:calc(6rem + env(safe-area-inset-bottom))}
+}
+
+/* 8. very short phones: the map gives height back instead of sliding under the tab bar */
+@media(max-width:700px) and (max-height:760px){
+  .map-wrap{height:min(17.5rem,calc(100dvh - 37.75rem));min-height:7rem}
+}
+
+/* the one-line promise, shown only on phones in place of the lead paragraph */
+.lead-short{display:none}
+
+/* 17. narrow phones: the header row cannot overflow, and nothing clips mid-word */
+@media(max-width:420px){
+  .topbar{gap:.4rem;padding:0 .75rem}
+  .topbar .logo-link{flex:0 1 auto;width:7rem;min-width:0}
+  .topbar .logo-link img{max-width:100%}
+  .topbar .menu-button{flex:none}
+  .topbar .lang-button{flex:0 1 auto;min-width:0;padding:0 .5rem}
+  .map-layout{padding:0 .75rem}
+}
+.map-card,.planner,.map-wrap,.map-toolbar,.area-picker,.map-result{min-width:0}
+.map-toolbar{flex-wrap:wrap;row-gap:.4rem}
+.map-label-text{min-width:0}
+@media(max-width:700px){
+  .hero .lead-short{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+}
+
+/* 18. short landscape phones: the map and the route have to be visible without scrolling */
+@media(max-width:960px) and (max-height:520px){
+  html{font-size:15px}
+  .topbar{height:3.25rem;padding:0 .75rem}
+  .topbar .logo-link{width:6.5rem}
+  .hero{padding:.3rem .75rem .35rem}
+  .hero .eyebrow,.hero .lead,.hero .lead-short{display:none}
+  .hero h1{font-size:1.15rem}
+  .map-layout{display:flex;flex-direction:column;align-items:stretch;padding:0 .75rem;gap:.6rem;margin-bottom:.6rem}
+  .map-card{order:-1;display:flex;flex-direction:column}
+  .map-card>*{flex:none}
+  .map-card .map-wrap{order:1;height:min(13rem,calc(100dvh - 11.5rem));min-height:6rem}
+  .map-card .map-quick{order:2;display:flex}
+  .map-card .map-result{order:3}
+  .bottom-tabs{height:3.25rem;box-shadow:none;border-top:1px solid var(--line)}
+  .content-page{padding-bottom:4.5rem}
+  footer.site-footer{margin-bottom:3.25rem}
+  .route-grid{grid-template-columns:1fr}
+  .compare{gap:.6rem}
+}
+
+/* 19. small phones in portrait: the map keeps the room, the one-line promise steps aside */
+@media(max-width:420px) and (max-height:620px){
+  .hero .lead-short{display:none}
+  .hero{padding:.35rem .75rem .4rem}
+  .map-wrap{height:min(16rem,calc(100dvh - 30rem));min-height:6rem}
+}
+@media(max-width:960px) and (max-height:520px){
+  /* the hero collapses to zero height, but the h1 stays in the document and in the accessibility tree,
+     visually hidden rather than removed, so the page always has a level-one heading */
+  .hero{display:block;height:0;min-height:0;margin:0;padding:0;overflow:hidden;background:none}
+  .hero>div{display:block;max-width:none}
+  .hero .eyebrow,.hero .lead,.hero .lead-short,.hero .data-chip,.hero .confidence{display:none}
+  .hero h1{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap;border:0}
+  .map-card .map-quick{display:none}
+  .map-wrap{height:min(16rem,calc(100dvh - 13rem));min-height:6rem}
+  .map-layout{padding:0 .6rem}
+}
+
+/* 20. short landscape: the card chrome compresses so the whole map clears the tab bar */
+@media(max-width:960px) and (max-height:520px){
+  .area-picker{padding:.3rem .45rem;gap:.3rem}
+  .area-picker .area-label{display:none}
+  .area-picker button{min-height:48px;padding:.2rem .35rem}
+  .area-picker .area-city{font-size:.78rem}
+  .area-picker small{display:none}
+  .map-toolbar{padding:.3rem .45rem}
+  .map-toolbar .map-label small{display:none}
+  .map-toolbar .map-label strong{font-size:.9rem}
+  .map-card .map-wrap{height:min(15rem,calc(100dvh - 15rem));min-height:5rem}
+  .planner{padding:.7rem}
+}
+
+/* 21. every interactive control is at least 48 px in its smallest dimension (the submission says 48) */
+.logo-link{min-height:48px;min-width:48px;align-items:center}
+.presets button{min-height:48px;padding:.35rem .8rem}
+.fields-pair select,.contribute select,#cstreet{min-height:48px}
+.map-toolbar button{width:48px;height:48px;min-width:48px;min-height:48px}
+.legend-btn{width:48px;height:48px;min-width:48px;min-height:48px}
+.link-btn{min-height:48px;display:inline-flex;align-items:center}
+.foot-links button{min-height:48px;display:inline-flex;align-items:center}
+.sources a{display:inline-flex;min-height:48px;align-items:center}
+.section-title button,.voice-box button{min-height:48px}
+.bottom-tabs button{min-height:48px;min-width:48px}
+.icon-button,.menu-button{width:48px;height:48px}
+.copy-btn{min-height:48px}
+@media(min-width:1024px){.presets button{min-height:48px}}
+
+/* 22. focus ring: 3 px with offset in every theme, and a colour that clears 3:1 on the night page */
+[data-theme=night] :where(a,button,select,input,textarea,[tabindex]):focus-visible{outline:3px solid #e8ecf3;outline-offset:3px}
+[data-theme=night] .calc:focus-visible{outline-color:#e8ecf3}
+[data-theme=day] :where(a,button,select,input,textarea,[tabindex]):focus-visible{outline:3px solid #12233f;outline-offset:3px}
+
+/* 23. the two route cards get the same padding as the rest */
+.candidates,.gaps{padding:1.2rem}
+@media(max-width:700px){.candidates,.gaps{padding:1rem}}
+
+/* 24. header controls sit on the edges at every width */
+@media(min-width:1024px){.topbar>.lang-button{margin-inline-start:0}}
+@media(max-width:1023px){.topbar>.lang-button{margin-inline-start:auto}.topbar>.menu-button{margin-inline-start:.5rem;flex:none}}
+.foot-links button{min-width:48px}
+.presets-compact select{min-height:48px}
+
+/* the cost score is minutes of walking under the persona weights, so its unit sits with the number, not only in the note */
+.cand-unit{font-size:.62em;font-weight:500;color:var(--silver);white-space:nowrap}
+
+/* the skip link is a control too: give it the same 48 px minimum height as every other one */
+.skip-link{display:inline-flex;align-items:center;min-height:48px}
+
+
+/* the reasons under "Why this route?" were indented with no marker, because the reset takes list markers off */
+.why-list li{position:relative;padding-inline-start:.95rem}
+.why-list li::before{content:"";position:absolute;inset-inline-start:0;top:.62em;width:.34rem;height:.34rem;border-radius:50%;background:var(--brand)}
+
+/* the planner card is not stretched to the map card's height: both attempts at filling that column (slack inside
+   the card, then the explanation and the button pinned to the bottom) either read as a broken card or pushed the
+   primary action below the fold at 1366x900. The cards align at the top and the leftover space stays page whitespace. */
+/* short landscape keeps the same card inset as portrait */
+@media (max-width:960px) and (max-height:520px){.map-layout{padding:0 12px}.map-card{overflow:hidden;border-radius:1.25rem}}
+
+/* the brand colour is a background colour; when it is used as text or as an icon it has to stay readable.
+   day and contrast keep the brand itself, night uses the same light ink as the focus ring (2.21:1 -> 15.2:1 on the page). */
+:root{--brand-ink:var(--brand)}
+[data-theme=day]{--brand-ink:#12233f}
+[data-theme=night]{--brand-ink:#e8ecf3}
+[data-theme=contrast]{--brand-ink:#ffd400}
+@media(prefers-color-scheme:dark){:root:not([data-theme]){--brand-ink:#e8ecf3}}
+@media(prefers-contrast:more){:root:not([data-theme]){--brand-ink:#ffd400}}
+
+/* 23. the fixed tab bar never covers scrolling content, and the map keeps a usable height in short landscape.
+   padding (not margin) so the space cannot collapse through the page; the floor replaces the dvh maths,
+   which shrank the map to a strip on the shortest screens. */
+@media(max-width:1023px){
+  .map-layout{padding-bottom:calc(4.3rem + env(safe-area-inset-bottom) + 1rem)}
+}
+@media(max-width:960px) and (max-height:520px){
+  .map-layout{padding-bottom:calc(3.25rem + env(safe-area-inset-bottom) + .8rem)}
+  .map-card .map-wrap{height:clamp(14rem,55dvh,18rem);min-height:14rem}
+}
+
+/* 24. phones: the question first. The planner card leads, with the area picker at its top, and the map
+   follows underneath as the answer. The walker cards go compact (icon and name; the description stays in
+   the document, visually hidden, so a screen reader still hears it). Desktop at 1024 and up is untouched. */
+@media(max-width:1023px){
+  .map-layout{display:flex;flex-direction:column;gap:1rem}
+  .planner{order:0}
+  .map-card{order:1}
+  .planner .area-picker{margin:-1.35rem -1.35rem 1rem;border-radius:1.25rem 1.25rem 0 0}
+}
+@media(max-width:700px){
+  .hero{padding:.55rem 1rem .6rem}
+  .hero .data-chip{display:none}
+  .planner{display:flex;flex-direction:column;gap:0}
+  .planner .area-picker{margin:-1rem -1rem .7rem;padding:.5rem .6rem}
+  .area-picker .area-label{display:none}
+  .area-picker button small{display:none}
+  .area-picker button{min-height:48px;align-items:center;padding:.3rem .4rem}
+  .planner>.presets-compact{order:0}
+  .planner>.fields-pair{order:1}
+  .planner>.hint{order:2}
+  .planner>.persona-field{order:3}
+  .planner>.alert,.planner>.recalc-hint,.planner>.primary.calc{order:4}
+  .planner>.priority-note{order:5;margin:.9rem 0 0}
+  .fields-pair{gap:.35rem}
+  .fields-pair select{height:2.9rem;margin-top:.2rem}
+  .swap{display:none}
+  .persona-field legend{margin-bottom:.35rem}
+  .persona-grid{grid-template-columns:1fr 1fr}
+  .persona{min-height:0;grid-template-rows:auto;grid-template-columns:2.2rem 1fr;align-items:center;padding:.55rem .6rem;gap:.1rem .55rem}
+  .persona .persona-icon{grid-row:1}
+  .persona small{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap;border:0}
+}
+@media(max-width:960px) and (max-height:520px){
+  .planner{display:flex;flex-direction:column;gap:.15rem;padding:.25rem .55rem 0}
+  .planner .area-picker{margin:-.3rem -.55rem .1rem;padding:.1rem .35rem;gap:.25rem}
+  .planner>.presets,.planner>.hint{display:none} /* one compact Examples control stays visible in short landscape */
+  .planner>.presets-compact{order:-1;margin:0 0 .15rem}
+  .planner>.presets-compact>span{font-size:.72rem}
+  .planner>.fields-pair{order:0}
+  .planner>.persona-field{order:1;margin:0}
+  .planner>.primary.calc{order:2}
+  .planner>.priority-note{order:3;margin:.35rem 0 0;padding:.45rem .6rem}
+  .fields-pair{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:.3rem}
+  .fields-pair label{font-size:.75rem}
+  .fields-pair select{height:2.6rem;margin-top:.1rem}
+  .swap{display:none}
+  .persona-field legend{margin-bottom:.25rem;font-size:.82rem}
+  .persona-grid{grid-template-columns:repeat(4,1fr);gap:.3rem}
+  .persona{grid-template-columns:1fr;justify-items:center;text-align:center;min-height:0;padding:.3rem .15rem;gap:.15rem}
+  .persona small{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap;border:0}
+  .persona .persona-icon{width:1.7rem;height:1.7rem;font-size:1rem}
+  .persona strong{font-size:.76rem;line-height:1.2}
+}
+
+/* 25. phones: the check clear of the label, the button above the tab bar, tighter small screens */
+@media (max-width:700px) and (min-height:521px){
+  .persona{grid-template-columns:1.8rem 1fr;gap:.05rem .45rem}
+  .persona .persona-icon{width:1.8rem;height:1.8rem;font-size:1.15rem;border-radius:.55rem}
+}
+@media (max-width:430px) and (min-height:521px){
+  .persona{grid-template-columns:1fr;justify-items:center;text-align:center;gap:.1rem;padding:.45rem .3rem}
+  .persona .persona-icon{width:1.7rem;height:1.7rem;font-size:1.05rem}
+  .persona strong{font-size:.8rem;line-height:1.25}
+}
+@media (max-width:400px){
+  .hero{padding-top:1.2rem}
+  .area-picker{padding:.45rem .6rem}
+  .hint{display:none}
+}
+
+/* 26. phones: the page always has a bar's height of scroll room under the last content, so nothing can be trapped behind the fixed tabs */
+@media (max-width:1023px){
+  #main{padding-bottom:calc(4.3rem + .75rem)}
+  footer{margin-bottom:0}
+}
+@media (max-width:1023px) and (max-height:520px){
+  #main{padding-bottom:calc(3.25rem + .75rem)}
+}
+
+/* voice note controls: the player, the download link and delete share one wrapping row */
+.rec-play,.rec-saved{align-items:center;gap:.5rem .9rem;flex-wrap:wrap;display:flex;margin-top:.6rem}
+.rec-play p,.rec-saved p{margin:0;flex:1 1 100%}
+.rec-play audio,.rec-saved audio{max-width:100%;height:2.6rem}
+.rec-play .text-button,.rec-saved .text-button{align-items:center;gap:.35rem;white-space:nowrap;display:inline-flex;min-height:44px}
+.rec-missing{color:var(--silver);font-size:.8rem}
+/* 320 wide: the selected card's check sits in the corner and can touch its label, so the label keeps clear of it */
+@media (max-width:340px){.persona.selected strong{margin-inline-end:1.5rem}}
+
+/* 22. narrow desktop (1024-1279): the same compact density as the Examples row, so the planner does not mix an
+   expanded picker with a compact examples control. City names stay; the redundant subtitle and group label go. */
+@media(min-width:1024px) and (max-width:1279px){
+  .map-card .area-picker{padding:.5rem .6rem;gap:.4rem}
+  .area-picker .area-label{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap;border:0}
+  .area-picker button small{display:none}
+  .area-picker button{min-height:48px;align-items:center;justify-content:center;padding:.3rem .55rem}
+}
+
+/* the selected card's badge sits in reserved space, so it can never cover the name or the subtitle at any width */
+.persona{padding-inline-end:2.4rem}
+
+/* 27. desktop (1024 and up): the planner card runs the full height of the map card, so the two columns end together */
+@media(min-width:1024px){
+  .map-layout{align-items:stretch}
+  .map-layout>.planner{height:100%}
+}
+
+/* 28. landscape phone (short and wide): the planner becomes two columns, so the area picker keeps its label and
+   its buttons, and "Find the route" stays above the tab bar. */
+@media(min-width:600px) and (max-width:1023px) and (max-height:520px){
+  .planner{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:.9rem;row-gap:.4rem;align-items:start;padding:.7rem .9rem}
+  .planner>*{min-width:0;margin-top:0;margin-bottom:0}
+  .planner .area-picker{grid-column:1;flex-wrap:wrap;flex-shrink:0;margin:0;padding:.4rem .5rem;gap:.3rem;border:1px solid var(--line);border-radius:.8rem}
+  .planner .area-picker .area-label{position:static;display:block;width:100%;height:auto;margin:0;clip-path:none;overflow:visible;font-size:.75rem;color:var(--silver)}
+  .planner .area-picker button{flex:1 1 0;min-width:0;min-height:40px;padding:.2rem .3rem;align-items:center}
+  .planner .area-picker .area-city{font-size:.78rem;white-space:nowrap}
+  .planner .area-picker small{display:none}
+  .planner .presets-compact{grid-column:1}
+  .planner .fields-pair{grid-column:1}
+  .planner .persona-field{grid-column:2;grid-row:1 / span 3}
+  .planner .priority-note{grid-column:2;margin:0}
+  .planner .recalc-hint,.planner .calc{grid-column:1 / -1}
+  .planner .calc{min-height:44px}
+}
+@media(min-width:600px) and (max-width:1023px) and (max-height:520px){
+  .planner{padding:.45rem .8rem;row-gap:.25rem}
+  .planner .fields-pair select{height:2.6rem;margin-top:.2rem}
+  .planner .presets-compact select{min-height:40px;height:40px}
+  .planner .calc{min-height:42px;padding:.4rem 1rem}
+  .planner .persona{min-height:5rem;padding:.5rem}
+}
+
+/* 29. the algorithm panel sits inside its card with normal padding, and a table can never cross the border */
+.card.cost{padding:1.3rem;min-width:0;overflow:hidden}
+.cost-grid{min-width:0}
+.cost-grid>*{min-width:0}
+.cost-table{table-layout:auto}
+.cost-table td,.cost-table th{overflow-wrap:anywhere}
+@media(max-width:700px){.card.cost{padding:1rem}.cost-table td:nth-child(2){white-space:normal}}
+
+/* 30. no-voice help and the street sheet's two extra buttons */
+.voice-help{border:1px solid var(--line);border-radius:.8rem;background:var(--surface);padding:.8rem 1rem;margin:.6rem 0 1rem;font-size:.9rem;line-height:1.7}
+.voice-help ul{margin:.4rem 0 0;padding-inline-start:1.2rem;display:grid;gap:.4rem}
+.voice-help li{display:block;background:none;padding:0;border:0}
+.voice-help bdi{display:block;direction:ltr;text-align:left;unicode-bidi:isolate;font-family:ui-monospace,monospace;font-size:.85em;background:var(--bg);border:1px solid var(--line);margin:.3rem 0;padding:.3rem .5rem;border-radius:.4rem;overflow-wrap:anywhere;white-space:normal}
+.sheet-actions{display:flex;gap:.5rem;margin-top:.6rem;flex-wrap:wrap}
+.sheet-actions button{flex:1 1 8rem;min-height:44px;border:1px solid var(--line);border-radius:.7rem;padding:.3rem .6rem;font-size:.85rem}
+
+/* 31. "Find the route" reads as inactive until both points are chosen; it stays focusable and still answers a press */
+/* the label stays at full strength: the button is operable, so its text must clear 4.5:1 in every theme
+   (silver on surface, measured: 4.99:1 day, 8.57:1 night, 18.88:1 high contrast). It reads inactive through the dashed
+   border, the flat surface fill and no primary colour, not through a faded label. */
+.primary.calc[aria-disabled=true]{cursor:not-allowed;background:var(--surface);color:var(--silver);border:1px dashed var(--silver);opacity:1}
+.primary.calc[aria-disabled=true] .icon{opacity:.9}
+
+/* 32. the voice player keeps its digits in the order the direction expects: the native controls read left to right
+   even inside the Arabic page, so the element is isolated and laid out LTR while its text stays in the page language */
+audio{direction:ltr;unicode-bidi:isolate}
+
+/* 33. phones: the comparison comes before the persona summary card, so the two routes are on screen when the tab opens */
+@media(max-width:1023px){
+  .route-grid{display:flex;flex-direction:column;gap:1rem}
+  .route-main{display:contents}
+  .route-main>*{order:3}
+  .route-main>.compare{order:1}
+  .route-summary{order:2;grid-row:auto;position:static}
+}
+
+/* 34. short landscape: the question stays readable, the area picker leads, and the two fields get the full width */
+@media(min-width:600px) and (max-width:1023px) and (max-height:520px){
+  .hero{height:auto;min-height:0;overflow:visible;display:block;background:none;padding:.05rem .7rem .1rem}
+  .hero h1{position:static;width:auto;height:auto;margin:0;padding:0;overflow:visible;clip-path:none;white-space:normal;font-size:.98rem;line-height:1.2}
+  .hero .eyebrow,.hero .lead,.hero .lead-short,.hero .data-chip,.hero .confidence{display:none}
+  .planner{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);
+    grid-template-areas:"picker examples" "fields fields" "persona persona" "calc calc";
+    column-gap:.7rem;row-gap:.16rem;padding:.2rem .7rem .25rem;align-items:start}
+  .planner>*{min-width:0;margin-top:0;margin-bottom:0}
+  .planner .area-picker{grid-area:picker;flex-wrap:nowrap;margin:0;padding:.2rem .35rem;gap:.25rem;border:1px solid var(--line);border-radius:.8rem}
+  .planner .area-picker .area-label{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap;border:0}
+  .planner .area-picker button{flex:1 1 0;min-width:0;min-height:40px;padding:.15rem .25rem;align-items:center}
+  .planner .area-picker .area-city{font-size:.78rem;white-space:nowrap}
+  .planner .area-picker small{display:none}
+  .planner .presets-compact{grid-area:examples;order:0;margin:0}
+  .planner .presets-compact select{min-height:40px;height:40px}
+  .planner .presets-compact>span{font-size:.72rem}
+  .planner .fields-pair{grid-area:fields;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:.5rem}
+  .planner .fields-pair label{font-size:.75rem}
+  .planner .fields-pair select{height:2.5rem;margin-top:.15rem;padding-inline:.55rem 1.6rem}
+  .planner .swap{display:none}
+  .planner .persona-field{grid-area:persona;margin:0}
+  .planner .persona-field legend{margin-bottom:.2rem;font-size:.78rem}
+  .planner .persona-grid{grid-template-columns:repeat(4,1fr);gap:.35rem}
+  .planner .persona{min-height:0;padding:.22rem .18rem;gap:.05rem;grid-template-columns:1fr;justify-items:center;text-align:center}
+  .planner .persona .persona-icon{width:1.6rem;height:1.6rem;font-size:.95rem;grid-row:1}
+  .planner .persona strong{font-size:.74rem;line-height:1.15}
+  .planner .persona small{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap;border:0}
+  .planner .calc{grid-area:calc;min-height:40px;padding:.35rem 1rem}
+  .planner .priority-note{order:5;margin:.25rem 0 0;padding:.35rem .55rem}
+}
+.about-credit{color:var(--silver);font-size:.9rem;margin:1rem 0 1.4rem}
