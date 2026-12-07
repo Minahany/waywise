@@ -1169,10 +1169,14 @@
     g.style.transformOrigin = (v.x + v.w / 2).toFixed(1) + 'px ' + (v.y + v.h / 2).toFixed(1) + 'px';
   }
   window.addEventListener('resize', refit);
+  const panLimit = () => ({ x: Math.max(.5 * S.vb.w, S.vb.w * (S.zoom - .5)), y: Math.max(.5 * S.vb.h, S.vb.h * (S.zoom - .5)) });
+  // true when the map has no room left to pan in the direction of the drag, so the page can take the gesture instead
+  const atPanLimit = dy => { const l = panLimit().y; return dy < 0 ? S.pan.y <= -l + 1 : S.pan.y >= l - 1; };
   function applyMap() {
-    // the pan stays inside the zoomed extent: at zoom 1 that is exactly zero, so the map cannot be dragged out of view
-    S.pan.x = Math.min(0, Math.max(S.vb.w * (1 - S.zoom), S.pan.x));
-    S.pan.y = Math.min(0, Math.max(S.vb.h * (1 - S.zoom), S.pan.y));
+    // the map can be dragged in every direction; the limit keeps half of it inside its box so it cannot be flung away
+    const l = panLimit();
+    S.pan.x = Math.min(l.x, Math.max(-l.x, S.pan.x));
+    S.pan.y = Math.min(l.y, Math.max(-l.y, S.pan.y));
     const g = document.getElementById('mapg'); if (g) g.setAttribute('transform', 'translate(' + S.pan.x + ' ' + S.pan.y + ') scale(' + S.zoom + ')');
   }
 
@@ -1190,7 +1194,6 @@
   };
   // zoom keeps the middle of the map in place, so both pan directions stay usable after a zoom step
   const zoomBy = d => { const z0 = S.zoom; S.zoom = Math.min(3, Math.max(1, S.zoom + d)); S.pan.x += S.vb.w / 2 * (z0 - S.zoom); S.pan.y += S.vb.h / 2 * (z0 - S.zoom); applyMap(); };
-  const pageCanScroll = dir => { const d = document.scrollingElement || document.documentElement; return dir > 0 ? window.scrollY + window.innerHeight < d.scrollHeight - 1 : window.scrollY > 1; };
   document.addEventListener('touchstart', ev => {
     const w = mapWrap(); if (!w || !w.contains(ev.target) || insidePanel(ev.target)) { drag = null; return; }
     drag = ev.touches.length === 1 ? { id: 't', x: ev.touches[0].clientX, y: ev.touches[0].clientY, on: false } : null;
@@ -1199,10 +1202,10 @@
     if (!drag || drag.id !== 't' || ev.touches.length !== 1) return;
     const dx = ev.touches[0].clientX - drag.x, dy = ev.touches[0].clientY - drag.y;
     if (!drag.on) {
-      if (S.zoom <= 1) return; // nothing to pan into at fit zoom: the page keeps the gesture
+      if (S.zoom <= 1) return; // at fit zoom the page keeps the gesture
       if (Math.abs(dx) < 6 && Math.abs(dy) < 6) return;
-      if (Math.abs(dy) > Math.abs(dx) && pageCanScroll(dy < 0 ? 1 : -1)) { drag = null; return; } // a page scroll, not a pan
-      drag.on = true;
+      if (atPanLimit(dy)) { drag = null; return; } // the map has nothing left to pan: the page scrolls instead
+      drag.on = true; // a drag on a zoomed map pans, vertical included, whichever axis dominates
     }
     if (ev.cancelable) ev.preventDefault();
     drag.x = ev.touches[0].clientX; drag.y = ev.touches[0].clientY;
@@ -1218,9 +1221,9 @@
   document.addEventListener('pointermove', ev => {
     if (!drag || !drag.mouse || drag.id !== ev.pointerId) return;
     const dx = ev.clientX - drag.x, dy = ev.clientY - drag.y;
+    if (S.zoom <= 1) return;
     if (!drag.on && Math.abs(dx) < 3 && Math.abs(dy) < 3) return;
     drag.on = true; drag.x = ev.clientX; drag.y = ev.clientY;
-    if (S.zoom <= 1) return; // the mouse can only pan once the map is zoomed in
     suppressClick = true;
     const w = mapWrap(); if (w) w.classList.add('dragging');
     panBy(dx, dy);
