@@ -788,3 +788,20 @@ audio{direction:ltr;unicode-bidi:isolate}
   .planner .priority-note{order:5;margin:.25rem 0 0;padding:.35rem .55rem}
 }
 .about-credit{color:var(--silver);font-size:.9rem;margin:1rem 0 1.4rem}
+
+/* 35. the colour-and-shape key always fits inside the map it belongs to: on short maps its rows scroll inside
+   the panel instead of running past the map's clipped bottom edge */
+.legend-panel{max-height:calc(100% - 4.2rem);overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+
+/* 36. phones: a real gap between the last persona card and the route button, so the two never read as one block */
+@media(max-width:700px) and (min-height:521px){.planner>.persona-field{margin-bottom:.85rem}}
+
+/* 37. the map can be dragged: the cursor says so, and a drag does not select the map's text */
+#mapwrap{cursor:grab;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+#mapwrap.dragging{cursor:grabbing}
+
+/* 38. on a phone, and in short landscape, the key is a sheet over the page rather than a box inside a short map:
+   it keeps every row reachable, scrolls inside itself and clears the fixed tab bar */
+@media(max-width:700px),(max-height:520px){
+  .legend-panel{position:fixed;top:auto;bottom:calc(4.9rem + env(safe-area-inset-bottom));inset-inline:0.8rem;width:auto;max-height:60vh;overflow-y:auto;z-index:30}
+}

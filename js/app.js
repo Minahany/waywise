@@ -1169,9 +1169,68 @@
     g.style.transformOrigin = (v.x + v.w / 2).toFixed(1) + 'px ' + (v.y + v.h / 2).toFixed(1) + 'px';
   }
   window.addEventListener('resize', refit);
-  function applyMap() { const g = document.getElementById('mapg'); if (g) g.setAttribute('transform', 'translate(' + S.pan.x + ' ' + S.pan.y + ') scale(' + S.zoom + ')'); }
+  function applyMap() {
+    // the pan stays inside the zoomed extent: at zoom 1 that is exactly zero, so the map cannot be dragged out of view
+    S.pan.x = Math.min(0, Math.max(S.vb.w * (1 - S.zoom), S.pan.x));
+    S.pan.y = Math.min(0, Math.max(S.vb.h * (1 - S.zoom), S.pan.y));
+    const g = document.getElementById('mapg'); if (g) g.setAttribute('transform', 'translate(' + S.pan.x + ' ' + S.pan.y + ') scale(' + S.zoom + ')');
+  }
+
+  // ---- drag to pan the map once it is zoomed in ----
+  // The map claims a touch gesture only when it can actually pan and the gesture is not the page's own
+  // vertical scroll, so a finger resting on the map can still scroll the page.
+  let drag = null, suppressClick = false;
+  const mapWrap = () => document.getElementById('mapwrap');
+  const insidePanel = t => !!(t.closest && t.closest('.legend-panel,.legend-btn,button,a'));
+  const panBy = (dx, dy) => {
+    const w = mapWrap(); if (!w) return;
+    const r = w.getBoundingClientRect(); if (!r.width || !r.height) return;
+    S.pan.x += dx * (S.vb.w / r.width); S.pan.y += dy * (S.vb.h / r.height);
+    applyMap();
+  };
+  // zoom keeps the middle of the map in place, so both pan directions stay usable after a zoom step
+  const zoomBy = d => { const z0 = S.zoom; S.zoom = Math.min(3, Math.max(1, S.zoom + d)); S.pan.x += S.vb.w / 2 * (z0 - S.zoom); S.pan.y += S.vb.h / 2 * (z0 - S.zoom); applyMap(); };
+  const pageCanScroll = dir => { const d = document.scrollingElement || document.documentElement; return dir > 0 ? window.scrollY + window.innerHeight < d.scrollHeight - 1 : window.scrollY > 1; };
+  document.addEventListener('touchstart', ev => {
+    const w = mapWrap(); if (!w || !w.contains(ev.target) || insidePanel(ev.target)) { drag = null; return; }
+    drag = ev.touches.length === 1 ? { id: 't', x: ev.touches[0].clientX, y: ev.touches[0].clientY, on: false } : null;
+  }, { passive: true });
+  document.addEventListener('touchmove', ev => {
+    if (!drag || drag.id !== 't' || ev.touches.length !== 1) return;
+    const dx = ev.touches[0].clientX - drag.x, dy = ev.touches[0].clientY - drag.y;
+    if (!drag.on) {
+      if (S.zoom <= 1) return; // nothing to pan into at fit zoom: the page keeps the gesture
+      if (Math.abs(dx) < 6 && Math.abs(dy) < 6) return;
+      if (Math.abs(dy) > Math.abs(dx) && pageCanScroll(dy < 0 ? 1 : -1)) { drag = null; return; } // a page scroll, not a pan
+      drag.on = true;
+    }
+    if (ev.cancelable) ev.preventDefault();
+    drag.x = ev.touches[0].clientX; drag.y = ev.touches[0].clientY;
+    suppressClick = true;
+    panBy(dx, dy);
+  }, { passive: false });
+  document.addEventListener('touchend', () => { drag = null; setTimeout(() => { suppressClick = false; }, 400); }, { passive: true });
+  document.addEventListener('pointerdown', ev => {
+    if (ev.pointerType !== 'mouse' || ev.button !== 0) return;
+    const w = mapWrap(); if (!w || !w.contains(ev.target) || insidePanel(ev.target)) return;
+    drag = { id: ev.pointerId, x: ev.clientX, y: ev.clientY, on: false, mouse: true };
+  });
+  document.addEventListener('pointermove', ev => {
+    if (!drag || !drag.mouse || drag.id !== ev.pointerId) return;
+    const dx = ev.clientX - drag.x, dy = ev.clientY - drag.y;
+    if (!drag.on && Math.abs(dx) < 3 && Math.abs(dy) < 3) return;
+    drag.on = true; drag.x = ev.clientX; drag.y = ev.clientY;
+    if (S.zoom <= 1) return; // the mouse can only pan once the map is zoomed in
+    suppressClick = true;
+    const w = mapWrap(); if (w) w.classList.add('dragging');
+    panBy(dx, dy);
+  });
+  const endMouse = () => { if (drag && drag.mouse) { drag = null; const w = mapWrap(); if (w) w.classList.remove('dragging'); setTimeout(() => { suppressClick = false; }, 400); } };
+  document.addEventListener('pointerup', endMouse);
+  document.addEventListener('pointercancel', endMouse);
 
   document.addEventListener('click', ev => {
+    if (suppressClick) { suppressClick = false; return; } // the press was a drag on the map, not a tap
     const t = ev.target.closest('[data-tab],[data-act],[data-way]'); if (!t) return;
     if (t.dataset.way) return mapClick(+t.dataset.way, ev);
     if (t.dataset.tab) { ev.preventDefault(); return setTab(t.dataset.tab); }
@@ -1185,8 +1244,8 @@
     else if (a === 'contrast') { S.contrast = !S.contrast; applyMode(); }
     else if (a === 'open-drawer') { S.drawer = true; render(); const d = document.getElementById('drawer'); const f = d && d.querySelector('button,[href],input'); if (f) f.focus(); }
     else if (a === 'close-drawer') { S.drawer = false; render(); const m = document.getElementById('menubtn'); if (m) m.focus(); }
-    else if (a === 'zin') { S.zoom = Math.min(3, S.zoom + .25); applyMap(); }
-    else if (a === 'zout') { S.zoom = Math.max(1, S.zoom - .25); applyMap(); }
+    else if (a === 'zin') zoomBy(.25);
+    else if (a === 'zout') zoomBy(-.25);
     else if (a === 'zreset') { S.zoom = 1; S.pan = { x: 0, y: 0 }; applyMap(); }
     else if (a === 'close-sheet') { S.selected = null; S.selPv = ''; render(); }
     else if (a === 'sheet-start' || a === 'sheet-end') { if (S.selPv) { S.pairTouched = true; if (a === 'sheet-start') { S.start = S.selPv; S.pickNext = 'end'; } else { S.end = S.selPv; S.pickNext = 'start'; } dropResult(); S.selected = null; S.selPv = ''; } render(); }
@@ -1238,7 +1297,7 @@
     }
     if (ev.target.id === 'mapwrap') {
       const d = 20 / S.zoom; let h = true;
-      if (ev.key === '+' || ev.key === '=') S.zoom = Math.min(3, S.zoom + .25); else if (ev.key === '-') S.zoom = Math.max(1, S.zoom - .25);
+      if (ev.key === '+' || ev.key === '=') zoomBy(.25); else if (ev.key === '-') zoomBy(-.25);
       else if (ev.key === 'ArrowLeft') S.pan.x -= d; else if (ev.key === 'ArrowRight') S.pan.x += d; else if (ev.key === 'ArrowUp') S.pan.y -= d; else if (ev.key === 'ArrowDown') S.pan.y += d; else h = false;
       if (h) { ev.preventDefault(); applyMap(); }
     }
