@@ -253,7 +253,7 @@
   const S = {
     vb: null, area: '', lang: store.get('ww-lang') || (String((navigator.languages && navigator.languages[0]) || navigator.language || 'ar').toLowerCase().slice(0, 2) === 'ar' ? 'ar' : 'en'), tab: 'map', theme: store.get('ww-theme') || 'day', contrast: store.get('ww-contrast') === 'true', drawer: false,
     persona: 'wheelchair', start: '', end: '', selected: null, pickNext: 'start', copied: null, pairTouched: false, legend: false, recalc: false,
-    zoom: 1, pan: { x: 0, y: 0 }, calculating: false, errCode: '', result: null, live: '', speaking: false, voiceWait: false, voiceCode: '',
+    zoom: 1, pan: { x: 0, y: 0 }, calculating: false, errCode: '', result: null, live: '', speaking: false, voiceWait: false, voiceCode: '', speechIndex: 0, speechTotal: 0,
     contribStreet: '', answers: {}, contribCode: '', contribDelta: null, recording: false, recorded: 0, recId: '', recReady: false, recDurable: null,
     contributions: loadInit.list, contribWarn: loadInit.bad, contribSaved: true
   };
@@ -787,7 +787,7 @@
     parts.push(L('هذا الاختيار مبني على بيانات OpenStreetMap لهذه المنطقة فقط، وقد يختلف الواقع.', 'This choice is based on OpenStreetMap data for this area only, and reality may differ.'));
     const explain = parts.join(' ');
     const warnItems = (steps > 0 && S.persona !== 'wheelchair' ? '<li>' + L('على هذا الطريق السلالم في ' + CNT(steps, 'seg') + '.', F(steps) + ' segment' + (steps === 1 ? ' has' : 's have') + ' stairs on this route.') + '</li>' : '') + (dark > 0 ? '<li>' + L('على هذا الطريق ' + CNT(dark, 'unlit') + '.', F(dark) + ' segment' + (dark === 1 ? '' : 's') + (dark === 1 ? ' is unlit.' : ' are unlit.')) + '</li>' : '') + (rough > 0 ? '<li>' + L('على هذا الطريق ' + CNT(rough, 'rough') + '.', F(rough) + ' segment' + (rough === 1 ? ' has' : 's have') + ' an uneven surface.') + '</li>' : '') + (unknown > 0 ? '<li>' + L('لا نعرف حالة ' + CNT(unknown, 'seg') + (unknown === unique.length ? '، أي كل مقاطع الطريق، فانتبه.' : ' من أصل ' + F(unique.length) + '، فانتبه.'), (unknown === unique.length ? 'We do not know the state of any segment on this route, so take care.' : 'We do not know the state of ' + F(unknown) + ' of the ' + F(unique.length) + ' segments, so take care.')) + '</li>' : '');
-    const stepLis = gs.map((g, i) => { const w = g[0].way, len = g.reduce((s, e) => s + e.length, 0); return '<li><span>' + F(i + 1) + '</span><div class="step-body"><p>' + esc(stepLine(i, w, len)) + '</p><div class="chips">' + stepChips(w) + '</div>' + stepWarn(w) + '</div></li>'; }).join('');
+    const stepLis = gs.map((g, i) => { const w = g[0].way, len = g.reduce((s, e) => s + e.length, 0); return '<li data-step="' + i + '"><span>' + F(i + 1) + '</span><div class="step-body"><p>' + esc(stepLine(i, w, len)) + '</p><div class="chips">' + stepChips(w) + '</div>' + stepWarn(w) + '</div></li>'; }).join('');
     return '<section role="tabpanel" id="panel-route" aria-labelledby="h1" class="content-page route-page"><p class="eyebrow">نتيجة شفافة خطوة بخطوة</p><h1 id="h1" tabindex="-1">طريقك</h1><div class="route-grid"><div class="route-main">' +
       compareCards(r, cm, fm) +
       '<section class="card candidates"><h2>' + L('لماذا هذا الطريق؟', 'Why this route?') + '</h2><p>' + L('قارنّا طريقين: الأسرع، والأنسب لك. وهذه تكلفة كل منهما بمعايير احتياجك نفسه:', 'We compared two routes: the fastest, and the one that fits you. Their cost under your own weights:') + '</p><ul class="cand-list">' +
@@ -801,7 +801,7 @@
           .map(([k, t]) => '<li><strong>' + NZ(k) + '</strong><span>' + t + '</span></li>').join('') + '</ul>' +
         '<p class="note">' + L('لا نعدّ أي مقطع مجهول آمنًا: الفراغ هنا احتمال خطر، لا شهادة سلامة.', 'We never count an unknown segment as safe: a gap here is a possible hazard, not a clean bill of health.') + '</p></section>' +
         '<section class="card warnings"><h2>تنبيهات قبل أن تبدأ</h2>' + (steps + dark + rough + unknown === 0 ? '<p>لم نجد تحذيرات في البيانات المتاحة لهذا الطريق.</p>' : '<ul>' + warnItems + '</ul>') + '<strong>«Waywise» لا يغني عن الحذر. تحقق دائمًا من الواقع أمامك.</strong></section>' +
-      '<section class="steps"><div class="section-title"><div><p class="eyebrow">من <bdi lang="' + nameLang() + '">' + esc(placeLabel(S.start)) + '</bdi> إلى <bdi lang="' + nameLang() + '">' + esc(placeLabel(S.end)) + '</bdi></p><h2>الخطوات</h2></div><div><button aria-pressed="' + (S.speaking || S.voiceWait) + '"' + (S.voiceWait ? ' aria-busy="true"' : '') + ' data-act="speak">' + icon('sound') + (S.speaking ? 'أوقف الاستماع' : S.voiceWait ? L('جارٍ تجهيز الصوت…', 'Starting the voice…') : 'استمع إلى الخطوات') + '</button><button data-act="share">شارك الطريق</button></div></div>' + (S.speaking ? '<p class="listen-state" role="status">' + L('جارٍ قراءة الخطوات بصوت عالٍ. اضغط «إيقاف الاستماع» للتوقف.', 'Reading the steps aloud. Press "Stop listening" to stop.') + '</p>' : '') + (S.voiceCode ? '<p class="alert" role="status">' + esc(MSG[S.voiceCode]()) + '</p>' + voiceHelp(S.voiceCode) : '') + '<ol>' + stepLis + '</ol></section></div>' +
+      '<section class="steps"><div class="section-title"><div><p class="eyebrow">من <bdi lang="' + nameLang() + '">' + esc(placeLabel(S.start)) + '</bdi> إلى <bdi lang="' + nameLang() + '">' + esc(placeLabel(S.end)) + '</bdi></p><h2>الخطوات</h2></div><div><button aria-pressed="' + (S.speaking || S.voiceWait) + '"' + (S.voiceWait ? ' aria-busy="true"' : '') + ' data-act="speak">' + icon('sound') + (S.speaking ? 'أوقف الاستماع' : S.voiceWait ? L('جارٍ تجهيز الصوت…', 'Starting the voice…') : 'استمع إلى الخطوات') + '</button><button data-act="share">شارك الطريق</button></div></div>' + (S.speaking ? '<p class="listen-state" role="status" data-listen-state>' + esc(listenStateText()) + '</p>' : '') + (S.voiceCode ? '<p class="alert" role="status">' + esc(MSG[S.voiceCode]()) + '</p>' + (S.voiceCode === 'noVoice' && NAR().hasVoice(otherLang()) ? '<p><button data-act="speak-lang">' + icon('sound') + L('استمع بالإنجليزية', 'Listen in Arabic') + '</button></p>' : '') + voiceHelp(S.voiceCode) : '') + '<ol>' + stepLis + '</ol></section></div>' +
       '<aside class="route-summary card"><span class="route-badge">' + L('المختار لك', 'Chosen for you') + '</span>' + icon('route') + '<h2>' + PP(S.persona, 'name') + '</h2><p>' + PP(S.persona, 'line') + '</p><dl><div><dt>المسافة</dt><dd>' + F(Math.round(r.chosen.length)) + L(' م', ' m') + '</dd></div><div><dt>المقاطع</dt><dd>' + F(unique.length) + '</dd></div><div><dt>معلومات ناقصة لهذا الاحتياج</dt><dd>' + NZ(unknown) + '</dd></div></aside></div></section>';
   }
 
@@ -875,6 +875,50 @@
       '<p class="note">' + L('هذه الأرقام تُقرأ من دالة التكلفة نفسها في الكود، لا تُكتب هنا يدويًا. والوسم الناقص يكلّف دائمًا أكثر من الوسم الجيد، والسلالم غير قابلة للمرور على الكرسي المتحرك ومع الطفل.', 'These numbers are read from the cost function in the code itself, not typed here by hand. A missing tag always costs more than a good one, and stairs are impassable for a wheelchair or with a child.') + '</p></section>';
   }
 
+  // ---- evidence: one measured claim, its baseline, and the bar it had to clear ----
+  // Every number is read from data/evidence.js, which evidence/measure.js writes from the shipped data.
+  const EV = () => (window.WW_EVIDENCE && window.WW_EVIDENCE.results ? window.WW_EVIDENCE : null);
+  function evidenceSection() {
+    const e = EV();
+    if (!e) return '';
+    const r = k => e.results.find(x => x.persona === k) || {};
+    const w = r('wheelchair'), b = r('blind'), n = r('night');
+    const row = k => { const x = r(k); return '<tr><th scope="row">' + PP(k, 'name') + '</th><td>' + F(x.routable) + '<span class="ev-of"> / ' + F(e.pairs) + '</span></td><td>' + PC(x.stairsAvoidedPct) + '</td><td>' + PC(x.unlitAvoidedPct) + '</td><td>' + F(x.medianAddedMin) + '</td><td>' + F(x.p90AddedMin) + '</td></tr>'; };
+    return '<section class="card evidence" id="evidence"><p class="eyebrow">' + L('القياس', 'Evidence') + '</p><h2>' + L('الطريق الذي يناسبك لا يكلّفك وقتًا: هذا ما قِسناه', 'The route that fits costs almost no extra time: what we measured') + '</h2>' +
+      '<p class="ev-claim">' + L(
+        'على ' + F(e.pairs) + ' رحلة عشوائية داخل ' + e.areaName.ar + '، الطريق الذي نختاره لمستخدم كرسي متحرك أطول من الطريق الأسرع بـ' + F(w.medianAddedMin) + ' دقيقة في الوسيط، وفي ٩٠٪ من الحالات بأقل من ' + F(w.p90AddedMin) + ' دقيقة، ولا يحتوي أي طريق من الـ' + F(w.routable) + ' التي أعدناها على سلالم. ولمن يسير ليلًا نتجنب الشوارع غير المضاءة في ' + PC(n.unlitAvoidedPct) + ' من الحالات. والطريق المختار كان طريقًا مختلفًا فعلًا عن الأسرع في ' + PC(w.differsPct) + ' من الحالات، لا الطريق نفسه باسم آخر.',
+        'Over ' + F(e.pairs) + ' random trips inside ' + e.areaName.en + ', the route we choose for a wheelchair user is ' + F(w.medianAddedMin) + ' minutes longer than the fastest route at the median, and under ' + F(w.p90AddedMin) + ' minutes on 90% of trips, and none of the ' + F(w.routable) + ' routes we returned contains a stairway. For someone walking at night, the route avoids unlit streets on ' + PC(n.unlitAvoidedPct) + ' of trips. The route we pick was a genuinely different route from the fastest one on ' + PC(w.differsPct) + ' of trips, not the same route under another name.') + '</p>' +
+      '<div class="ev-scroll"><table class="ev-table"><caption>' + L('النتيجة لكل احتياج، من نفس البيانات التي ينزّلها الموقع', 'The result for each need, from the same data the site downloads') + '</caption><thead><tr><th scope="col">' + L('الاحتياج', 'Need') + '</th><th scope="col">' + L('رحلات لها طريق', 'Trips with a route') + '</th><th scope="col">' + L('بلا سلالم', 'No stairs') + '</th><th scope="col">' + L('بلا شوارع غير مضاءة', 'No unlit streets') + '</th><th scope="col">' + L('زيادة الوقت (وسيط)', 'Added time (median)') + '</th><th scope="col">' + L('٩٠٪ من الحالات تحت', '90% under') + '</th></tr></thead><tbody>' +
+      row('wheelchair') + row('blind') + row('night') + row('child') + '</tbody></table></div>' +
+      '<p class="note">' + L('الأرقام بالدقائق. «بلا سلالم» يعني ألا يحتوي أي مقطع في الطريق المختار سلالم، و«بلا شوارع غير مضاءة» ألا يحتوي مقطعًا موسومًا بأنه غير مضاء. والزيادة هي زمن المشي الفعلي للطريق المختار ناقص زمن الأسرع، على سرعة ١٫٣ م/ث، لا درجة موزونة.', 'Figures are minutes. "No stairs" means no segment of the chosen route is a stairway, and "no unlit streets" that no segment is tagged unlit. Added time is the walking time of the chosen route minus that of the fastest route at 1.3 m/s, not a weighted score.') + '</p>' +
+      '<div class="ev-method"><h3>' + L('كيف حُسبت', 'How it was computed') + '</h3><ul>' +
+      '<li>' + L('٣٠٠ زوج بداية ونهاية مسحوبة عشوائيًا ببذرة ثابتة (' + String(e.seed) + ') من الأماكن التي يعرضها الموقع نفسه في قائمتي البداية والنهاية، دون تكرار.', '300 start and end pairs drawn at random with a fixed seed (' + String(e.seed) + ') from the places the site itself lists in its start and end menus, with no repeats.') + '</li>' +
+      '<li>' + L('لكل زوج يشغّل السكربت نفس خوارزمية الموقع (Dijkstra بالتكلفة نفسها) على نفس ملف البيانات الذي ينزّله الموقع، فما يقيسه هو ما تراه.', 'For each pair the script runs the site\'s own search (Dijkstra with the same cost function) on the same data file the site downloads, so it measures what you see.') + '</li>' +
+      '<li>' + L('يعيده أي شخص بأمر واحد: <bdi dir="ltr">node evidence/measure.js</bdi>، فيكتب evidence/results.json ويكتب ملف data/evidence.js الذي تقرأه هذه الصفحة، فلا يمكن أن تختلف الأرقام عن القياس.', 'Anyone can re-run it with one command: <bdi dir="ltr">node evidence/measure.js</bdi>. It writes evidence/results.json and the data/evidence.js file this page reads, so the numbers here cannot drift from the run.') + '</li>' +
+      '<li>' + L('هذه الأرقام لبيانات OpenStreetMap وحدها. المساهمات المحفوظة على جهاز زائر تُطبَّق في الطريق الذي يراه هو، ولا تدخل في القياس.', 'These numbers are for the OpenStreetMap data alone. Contributions saved on a visitor\'s device apply to the route that visitor sees and are not part of the measurement.') + '</li></ul></div>' +
+      '<div class="ev-pre"><h3>' + L('العتبة التي حكمنا بها على أنفسنا، قبل التشغيل', 'The bar we set ourselves, before running it') + '</h3>' +
+      '<p>' + L('قبل أول تشغيل كتبنا الادعاء والعتبة: أن يكون طريق المكفوف خاليًا من السلالم في ٨٥٪ من الحالات على الأقل، وألا تتجاوز الزيادة الوسيطة ٣ دقائق. ولو نزلت النسبة تحت ٦٠٪ أو تجاوزت الزيادة ٨ دقائق لأسقطنا الادعاء من الموقع ولم ننشره.',
+        'Before the first run we wrote down the claim and the bar: the blind walker\'s route free of stairs on at least 85% of pairs, and a median added time of at most 3 minutes. If fewer than 60% avoided stairs, or the median added time passed 8 minutes, we would drop the claim from the site rather than publish it.') + '</p>' +
+      '<p class="ev-miss">' + L('النتيجة: ' + PC(b.stairsAvoidedPct) + ' — تحت العتبة. لم ننشر الادعاء. والسبب أن السلالم ليست مستحيلة على المكفوف في حسابنا، بل مكلفة ستة أضعاف، فالمسار يمر بها حين لا يوجد بديل قريب، وتقول تنبيهات الطريق ذلك صريحًا.',
+        'Result: ' + PC(b.stairsAvoidedPct) + ', under the bar. The claim is not published. The reason is that stairs are not impassable for a blind walker in our cost function, only six times as expensive, so the route takes them when there is no close alternative, and the route warnings say so plainly.') + '</p></div></section>';
+  }
+  // ---- what it still gets wrong: the failures by number, by name, and by cause ----
+  function wrongSection() {
+    const e = EV(), w = e ? e.results.find(x => x.persona === 'wheelchair') : null, c = counts, conn = e ? e.connectivity : null;
+    return '<section class="card wrong" id="wrong"><p class="eyebrow">' + L('الحدود', 'Limits') + '</p><h2>' + L('ما زال يخطئ فيه، بالأرقام والأسماء', 'What it still gets wrong, with the numbers and the names') + '</h2>' +
+      (e ? '<ul class="wrong-list">' +
+        '<li>' + L('<b>' + F(e.pairsWithNoRouteAtAll) + ' رحلة من ' + F(e.pairs) + ' لا طريق لها أصلًا</b>: طرفاها في جزأين منفصلين من الخريطة، فلا يصل بينهما شيء.', '<b>' + F(e.pairsWithNoRouteAtAll) + ' of the ' + F(e.pairs) + ' trips have no route at all</b>: their two ends sit in separate pieces of the map, with nothing joining them.') + '</li>' +
+        '<li>' + L('<b>' + F(w.stairsBlocked - e.pairsWithNoRouteAtAll) + ' رحلة أخرى لها طريق للماشي العادي، لكن كل طرقها تمر بسلالم</b>، فنعيد لمستخدم الكرسي المتحرك «لا يوجد طريق» بدلًا من طريق به سلالم. أي ' + F(w.noRoute) + ' رحلة بلا طريق من ' + F(e.pairs) + '.', '<b>' + F(w.stairsBlocked - e.pairsWithNoRouteAtAll) + ' more have a route for an ordinary walker, but every way through carries stairs</b>, so a wheelchair user is told "no route" instead of being sent up them. That is ' + F(w.noRoute) + ' of ' + F(e.pairs) + ' trips with no route.') + '</li>' +
+        '<li>' + L('<b>الخريطة ' + F(conn.components) + ' أجزاء منفصلة</b>: أكبرها ' + F(conn.largest) + ' عقدة من ' + F(conn.nodes) + ' (' + PC(conn.largestPct) + ')، وأصغرها عقدتان.', '<b>The map is ' + F(conn.components) + ' separate pieces</b>: the largest holds ' + F(conn.largest) + ' of ' + F(conn.nodes) + ' nodes (' + PC(conn.largestPct) + '), the smallest two.') + '</li>' +
+        '<li>' + L('<b>أمثلة بأسمائها</b>: ' + e.places.examples.map(x => 'ممر بلا اسم من نوع «' + esc(x.type) + '»' + (x.near ? ' قرب <bdi lang="en">' + esc(x.near) + '</bdi>' : '') + ' (' + F(x.nodes) + ' عقدة)').join('، ') + '.', '<b>Named examples</b>, as the menu shows them: ' + e.places.examples.map(x => '<bdi>' + esc(x.place) + '</bdi> (' + F(x.nodes) + ' nodes)').join(', ') + '.') + '</li>' +
+        '</ul>' : '') +
+      '<p>' + L('<b>السبب</b>: ممرات OpenStreetMap تعبر الشارع دون عقدة مشتركة، وبعض السلالم والممرات لا تتصل بشيء. نضمّ أطراف الطرق المتقاربة داخل ٣ أمتار، ولا نزيد على ذلك، لأن وصلة زائدة تكذب على المستخدم وتضع له طريقًا غير موجود.', '<b>Why</b>: OpenStreetMap footways cross a street without sharing a node, and some stairways and paths connect to nothing. We join way ends that lie within 3 m of each other, and no more, because a false join lies to the user and invents a way through.') + '</p>' +
+      '<p>' + L('<b>وما لا تعرفه البيانات لا نخترعه</b>: الوسم الناقص «غير معروف» لا «آمن». في هذه المنطقة ' + F(c.total - c.wheelchairTagged) + ' مقطعًا من ' + F(c.total) + ' بلا وسم كراسي متحركة، ورصيف التحسس موسوم بـ«نعم» في ' + F(c.tactile) + ' وبـ«لا» في ' + F(c.tactileNo) + '، والإنارة معروفة في ' + F(c.litKnown) + ' (' + F(c.lit) + ' مضاءة و' + F(c.litNo) + ' غير مضاءة). والباقي احتمال، لا شهادة سلامة.', '<b>And what the data does not know is not invented</b>: a missing tag is "unknown", never "safe". In this area ' + F(c.total - c.wheelchairTagged) + ' of ' + F(c.total) + ' segments carry no wheelchair tag, tactile paving is tagged yes on ' + F(c.tactile) + ' and no on ' + F(c.tactileNo) + ', and lighting is known on ' + F(c.litKnown) + ' (' + F(c.lit) + ' lit, ' + F(c.litNo) + ' unlit). The rest is a possibility, not a clean bill of health.') + '</p>' +
+      '<p class="note">' + L('ونقص آخر نعرفه: لم نختبر الموقع بعد على قارئ شاشة حقيقي ولا على هاتف قديم بطيء. الاختبار التالي على NVDA وVoiceOver، ونتيجته ستُكتب هنا.', 'And one more gap we know about: the site has not yet been tested with a real screen reader, or on a slow old phone. The next test is NVDA and VoiceOver, and its result will be written here.') + '</p>' +
+      '<p class="ev-links"><a href="https://github.com/Minahany/waywise/blob/main/evidence/measure.js" lang="en" dir="ltr">evidence/measure.js</a> · <a href="https://github.com/Minahany/waywise/blob/main/evidence/results.json" lang="en" dir="ltr">evidence/results.json</a></p>' +
+      '</section>';
+  }
+
   function aboutView() {
     const n = ways.length, c = counts;
     const stats = [[L('سلالم', 'Stairs'), c.steps], [L('مناسبة للكراسي (وسم نعم)', 'Wheelchair-friendly (tagged yes)'), c.wheelchair], [L('رصيف تحسس (وسم نعم)', 'Tactile paving (tagged yes)'), c.tactile], [L('معلومة الميل', 'Slope known'), c.incline], [L('مضاءة', 'Lit'), c.lit], [L('نوع السطح', 'Surface type'), c.surface], [L('لها اسم', 'Named'), c.named]];
@@ -896,7 +940,7 @@
       '<div class="problem"><div><strong>' + F(n) + '</strong><span>' + L('مقطعًا في المنطقة', 'segments in the area') + '</span></div><p><b>' + L('المشكلة في رقم واحد', 'The problem in one number') + '</b>' +
       L('في هذه المنطقة، ' + (c.wheelchair ? 'الوسم المناسب للكراسي المتحركة على ' + CNT(c.wheelchair, 'seg') + ' من ' + CNT(n, 'seg') + ' فقط' : 'لا مقطع من ' + F(n) + ' عليه وسم مناسب للكراسي المتحركة') + '. معظم الخرائط تسألك: كم دقيقة؟ ولا تسألك: هل الطريق مناسب لي؟',
         (c.wheelchair ? 'Only ' + F(c.wheelchair) + ' of the ' + F(n) + ' segments in this area are tagged as wheelchair-friendly' : 'None of the ' + F(n) + ' segments in this area is tagged as wheelchair-friendly') + '. Most maps ask: how many minutes? They do not ask: is this route right for me?') + '</p></div>' +
-      costSection() + '<p class="about-credit">' + L('بُني هذا المشروع بمساعدة مساعدين من الذكاء الاصطناعي، بإشراف مينا هاني ومراجعته.', 'Built by Mina Hany with the help of AI assistants, under his direction and review.') + '</p>' + '<div class="about-grid">' +
+      evidenceSection() + wrongSection() + costSection() + '<p class="about-credit">' + L('بُني هذا المشروع بمساعدة مساعدين من الذكاء الاصطناعي، بإشراف مينا هاني ومراجعته.', 'Built by Mina Hany with the help of AI assistants, under his direction and review.') + '</p>' + '<div class="about-grid">' +
       card(L('مصدر البيانات والترخيص', 'Data source and licence'), L('بيانات الشوارع والمباني والمساحات الخضراء من OpenStreetMap، حقوق النشر © مساهمو OpenStreetMap، ومرخّصة بترخيص ODbL. المباني والمساحات الخضراء لرسم الخريطة فقط.', 'Street, building and green-space data comes from OpenStreetMap, copyright © OpenStreetMap contributors, under the ODbL licence. Buildings and green space are used for drawing the map only.'),
         L('هذه البيانات مجموعة فرعية من استخراج يضم ' + F(c.rawTotal) + ' طريقًا؛ حُذفت طرق الخدمة غير المسماة.', 'This data is a subset of an extract of ' + F(c.rawTotal) + ' ways; unnamed service roads were removed.')) +
       card(L('ما الذي ليس موجودًا، ولماذا؟', 'What is missing, and why?'), L('ليست عندنا بيانات عن حركة السيارات أو الجريمة أو الطقس أو الأعمال المؤقتة أو الحالة الفعلية للرصيف اليوم. السبب أن OpenStreetMap لا تغطيها بشكل كافٍ في هذه المنطقة. ونرى أن الاعتراف بالنقص أفضل من تخمين قد يعرّض أحدًا للخطر.',
@@ -984,7 +1028,7 @@
   // any change to a routing input makes the previous route unavailable: a route is never relabelled, shared or
   // spoken for a trip the visitor has already changed
   function dropResult() {
-    if (S.speaking) { try { speechSynthesis.cancel(); } catch (e) {} S.speaking = false; }
+    if (S.speaking) stopSpeech();
     if (!S.result) return false;
     S.result = null; S.recalc = true; routeRev++; return true;
   }
@@ -1010,12 +1054,30 @@
     S.live = isEn() ? 'Route found for "' + PP(p, 'name') + '": ' + MIN(cm) + '. ' + (diff ? 'Longer by ' + MIN(diff) + '.' : 'Both routes take the same time.') : 'تم حساب الطريق لاحتياج «' + PP(p, 'name') + '»: ' + MIN(cm) + '. ' + (diff ? BY(diff, 'min', 'longer') + '.' : 'الطريقان متساويان في الوقت.');
     if (keepTab) render(); else setTab('route');
   }
-  function voicesReady() {
-    return new Promise(res => {
-      const vs = speechSynthesis.getVoices(); if (vs.length) return res(vs);
-      const done = () => res(speechSynthesis.getVoices());
-      speechSynthesis.addEventListener('voiceschanged', done, { once: true }); setTimeout(done, 2000);
-    });
+  // ---- Listen: the route read aloud ----
+  // The speech engine lives in js/narration.js (it owns the Safari gesture rule, the Chrome resume timer and the
+  // voice choice). This file decides what to read, in which language, and what the page says about it.
+  const NAR = () => window.WW_NARRATE || { supported: false, speak: () => 0, stop: () => {}, voices: () => [], hasVoice: () => false };
+  const otherLang = () => (isEn() ? 'ar' : 'en');
+  const PC = x => F(x) + (isEn() ? '%' : '٪'); // a percentage in the digits of the current language
+  // the spoken route is the text of the step list plus one line saying what it is, so the audio and the page
+  // can never describe two different trips
+  function narrationLines() {
+    const n = stepGroups().length;
+    return [L('طريقك من ' + placeLabel(S.start) + ' إلى ' + placeLabel(S.end) + '، لاحتياج «' + PP(S.persona, 'name') + '». ' + (n === 1 ? 'خطوة واحدة.' : F(n) + ' خطوات.'),
+      'Your route from ' + placeLabel(S.start) + ' to ' + placeLabel(S.end) + ', for ' + PP(S.persona, 'name') + '. ' + (n === 1 ? 'One step.' : F(n) + ' steps.'))].concat(stepTexts());
+  }
+  // what the page says while it reads, and which step it is on
+  function listenStateText() {
+    return S.speechTotal
+      ? L('جارٍ قراءة الخطوة ' + F(S.speechIndex) + ' من ' + F(S.speechTotal) + '. اضغط «إيقاف الاستماع» للتوقف.', 'Reading step ' + F(S.speechIndex) + ' of ' + F(S.speechTotal) + '. Press "Stop listening" to stop.')
+      : L('جارٍ قراءة الخطوات بصوت عالٍ. اضغط «إيقاف الاستماع» للتوقف.', 'Reading the steps aloud. Press "Stop listening" to stop.');
+  }
+  // the step being read is marked in the list without rebuilding the page, so the reading is not interrupted
+  function listenState() {
+    const el = root.querySelector('[data-listen-state]');
+    if (el) el.textContent = listenStateText();
+    root.querySelectorAll('[data-step]').forEach(x => x.classList.toggle('reading', +x.dataset.step === S.speechIndex));
   }
   // what to do when the device cannot speak: said on the page itself, in plain words, for each system
   function voiceHelp(code) {
@@ -1030,7 +1092,7 @@
   }
   let voiceWatch = false;
   function voiceFail(code) {
-    S.voiceCode = code; S.speaking = false; S.voiceWait = false;
+    S.voiceCode = code; S.speaking = false; S.voiceWait = false; S.speechIndex = 0; S.speechTotal = 0;
     S.live = code === 'noTTS' ? L('هذا المتصفح لا يدعم القراءة بصوت عالٍ. الخطوات مكتوبة، وفي الصفحة شرح لما يمكنك فعله.', 'This browser cannot read aloud. The steps are written out, and the page explains what you can do.')
       : L('لا يعمل «استمع» على هذا الجهاز لأنه لا يوجد صوت يقرأ الخطوات. اقرأ الخطوات نصًا، وفي الصفحة شرح لإضافة صوت.', '"Listen" is not working on this device because there is no voice to read the steps. Read the steps as text; the page explains how to add a voice.');
     // a voice that turns up later clears the message and says so
@@ -1045,34 +1107,32 @@
     return render();
   }
   function stopSpeech() {
-    if ('speechSynthesis' in window && window.speechSynthesis) { try { speechSynthesis.cancel(); } catch (e) {} }
-    S.speaking = false;
+    NAR().stop();
+    S.speaking = false; S.voiceWait = false; S.speechIndex = 0; S.speechTotal = 0;
   }
-  async function speak() {
-    if (!('speechSynthesis' in window) || !window.speechSynthesis) return voiceFail('noTTS');
+  // Listen: the route is read in the interface language, one step at a time, starting inside the tap itself
+  function speak() {
+    const nar = NAR();
+    if (!S.result) { S.live = L('احسب طريقًا أولًا، ثم استمع إليه.', 'Find a route first, then listen to it.'); return render(); }
+    if (!nar.supported) return voiceFail('noTTS');
     if (S.speaking) { ++speechToken; stopSpeech(); return render(); }
-    // the request is pinned to the route and language on screen now; if either changes while the voice list loads,
-    // this request is dropped instead of reading an old route in the wrong language
-    const token = ++speechToken, rev = routeRev, lang = S.lang, code = lang === 'en' ? 'en' : 'ar';
-    S.voiceWait = true; render(); // the press is never silent, even while the voice list loads
-    const text = stepTexts().join(' ');
-    let all = []; try { all = await voicesReady(); } catch (e) { all = []; }
-    if (token === speechToken) S.voiceWait = false;
-    if (token !== speechToken || rev !== routeRev || S.lang !== lang) return;
-    if (!all.length) return voiceFail('noEngine'); // the device has no voice at all
-    const v = all.filter(x => x.lang.toLowerCase().replace('_', '-').split('-')[0] === code);
-    if (token !== speechToken || rev !== routeRev || S.lang !== lang) return;
-    if (!v.length) { S.voiceCode = 'noVoice'; S.speaking = false; return render(); } // no substitute voice: say so
-    S.voiceCode = '';
-    stopSpeech(); // never overlap two utterances
-    let u; try { u = new SpeechSynthesisUtterance(text); u.lang = v[0].lang; u.voice = v[0]; } catch (e) { return voiceFail('noEngine'); }
-    let started = false; u.onstart = () => { started = true; };
-    u.onend = () => { if (token !== speechToken) return; S.speaking = false; render(); }; // a stale end is ignored
-    u.onerror = () => { if (token !== speechToken) return; if (!started) { ++speechToken; return voiceFail('voiceNoStart'); } S.speaking = false; render(); };
-    try { speechSynthesis.speak(u); } catch (e) { return voiceFail('noEngine'); }
-    S.speaking = true; render();
-    // a voice that never begins is not left as a silent button: after a few seconds the page says so
-    setTimeout(() => { if (token === speechToken && S.speaking && !started) { ++speechToken; stopSpeech(); voiceFail('voiceNoStart'); } }, 4000);
+    // a device with voices but none in this language would read the text in the wrong voice: say so instead,
+    // and the page offers the other language
+    if (nar.voices().length && !nar.hasVoice(S.lang)) { S.voiceCode = 'noVoice'; S.live = MSG.noVoice(); return render(); }
+    const token = ++speechToken, rev = routeRev, lang = S.lang, lines = narrationLines();
+    S.voiceCode = ''; S.voiceWait = false; S.speaking = true; S.speechIndex = 0; S.speechTotal = lines.length;
+    render();
+    // the call below queues the first utterance in this same task, which is what Safari and iOS require
+    const mine = nar.speak(lines, lang, st => {
+      if (token !== speechToken || rev !== routeRev || S.lang !== lang) return; // a stale narrator says nothing
+      if (st.type === 'step') {
+        // the first step is the moment the voice list is known: if this language has no voice, stop and say so
+        if (st.index === 0 && nar.voices().length && !nar.hasVoice(lang)) { ++speechToken; stopSpeech(); S.voiceCode = 'noVoice'; S.live = MSG.noVoice(); return render(); }
+        S.speechIndex = st.index + 1; S.speechTotal = st.total; listenState();
+      } else if (st.type === 'end') { S.speaking = false; S.speechIndex = 0; S.speechTotal = 0; render(); }
+      else if (st.type === 'error') { ++speechToken; S.speaking = false; voiceFail(st.code || 'noEngine'); }
+    });
+    if (!mine) { S.speaking = false; return voiceFail('noEngine'); }
   }
 
   async function share() {
@@ -1243,7 +1303,7 @@
     else if (a === 'calc') calculate();
     // a mode change is instant: a view transition here only bought a stall before the colour changed
     else if (a === 'theme') { S.theme = S.theme === 'day' ? 'night' : 'day'; applyMode(); }
-    else if (a === 'lang') animate('lang', () => { if (S.speaking) { speechSynthesis.cancel(); S.speaking = false; } S.voiceCode = ''; S.lang = isEn() ? 'ar' : 'en'; store.set('ww-lang', S.lang); S.live = ''; render('langbtn'); });
+    else if (a === 'lang') animate('lang', () => { if (S.speaking) stopSpeech(); S.voiceCode = ''; S.lang = isEn() ? 'ar' : 'en'; store.set('ww-lang', S.lang); S.live = ''; render('langbtn'); });
     else if (a === 'contrast') { S.contrast = !S.contrast; applyMode(); }
     else if (a === 'open-drawer') { S.drawer = true; render(); const d = document.getElementById('drawer'); const f = d && d.querySelector('button,[href],input'); if (f) f.focus(); }
     else if (a === 'close-drawer') { S.drawer = false; render(); const m = document.getElementById('menubtn'); if (m) m.focus(); }
@@ -1254,7 +1314,11 @@
     else if (a === 'sheet-start' || a === 'sheet-end') { if (S.selPv) { S.pairTouched = true; if (a === 'sheet-start') { S.start = S.selPv; S.pickNext = 'end'; } else { S.end = S.selPv; S.pickNext = 'start'; } dropResult(); S.selected = null; S.selPv = ''; } render(); }
     else if (a === 'add-tag') { S.contribStreet = S.selected.name; setTab('contribute'); }
     else if (a === 'speak') speak();
-    else if (a === 'speak-route') { setTab('route'); if (S.result) speak(); }
+    // the header button speaks first and then moves to the route tab: speaking has to start in the tap itself,
+    // and the tab change is animated, so it cannot be the thing that opens the gesture
+    else if (a === 'speak-route') { if (!S.result) { setTab('route'); S.live = L('لم تحسب طريقًا بعد. اختر البداية والنهاية ثم اضغط «احسب الطريق».', 'No route yet. Choose a start and an end, then press "Find the route".'); return render(); } speak(); setTab('route'); }
+    // no voice for this language, but a voice for the other one: switching and speaking happens in the tap
+    else if (a === 'speak-lang') { S.lang = isEn() ? 'ar' : 'en'; store.set('ww-lang', S.lang); S.voiceCode = ''; S.live = ''; render(); speak(); }
     else if (a === 'share') share();
     else if (a === 'copy-contrib') copyContrib(+t.dataset.idx);
     else if (a === 'legend') { S.legend = !S.legend; render(); }
