@@ -1077,7 +1077,7 @@
   function listenState() {
     const el = root.querySelector('[data-listen-state]');
     if (el) el.textContent = listenStateText();
-    root.querySelectorAll('[data-step]').forEach(x => x.classList.toggle('reading', +x.dataset.step === S.speechIndex));
+    root.querySelectorAll('[data-step]').forEach(x => x.classList.toggle('reading', +x.dataset.step === S.speechIndex - 1));
   }
   // what to do when the device cannot speak: said on the page itself, in plain words, for each system
   function voiceHelp(code) {
@@ -1120,7 +1120,7 @@
     // and the page offers the other language
     if (nar.voices().length && !nar.hasVoice(S.lang)) { S.voiceCode = 'noVoice'; S.live = MSG.noVoice(); return render(); }
     const token = ++speechToken, rev = routeRev, lang = S.lang, lines = narrationLines();
-    S.voiceCode = ''; S.voiceWait = false; S.speaking = true; S.speechIndex = 0; S.speechTotal = lines.length;
+    S.voiceCode = ''; S.voiceWait = false; S.speaking = true; S.speechIndex = 0; S.speechTotal = lines.length; S.live = '';
     render();
     // the call below queues the first utterance in this same task, which is what Safari and iOS require
     const mine = nar.speak(lines, lang, st => {
