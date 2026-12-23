@@ -255,7 +255,8 @@
     persona: 'wheelchair', start: '', end: '', selected: null, pickNext: 'start', copied: null, pairTouched: false, legend: false, recalc: false,
     zoom: 1, pan: { x: 0, y: 0 }, calculating: false, errCode: '', result: null, live: '', speaking: false, voiceWait: false, voiceCode: '', speechIndex: 0, speechTotal: 0,
     contribStreet: '', answers: {}, contribCode: '', contribDelta: null, recording: false, recorded: 0, recId: '', recReady: false, recDurable: null,
-    contributions: loadInit.list, contribWarn: loadInit.bad, contribSaved: true
+    contributions: loadInit.list, contribWarn: loadInit.bad, contribSaved: true,
+    guide: { log: [], code: '', mic: false, rev: -1 }
   };
   function saveContribs() {
     const r = store.set('ww-contributions', JSON.stringify(S.contributions));
@@ -761,6 +762,137 @@
       '<p class="bought">' + esc(bought(cm, fm)) + '</p></div>';
   }
 
+  // ---- the route guide: questions about this route, answered from this route ----
+  // Two halves, on purpose. js/guide.js answers from the facts with no network at all, so the guide works on a
+  // plane, on a bad connection, or when the model is out of quota. js/guide-ai.js asks a model only for the answers
+  // the templates cannot write, and every number it returns is checked against the facts before it reaches the
+  // page: a fluent wrong answer about a street is worse than a plain right one.
+  const GUIDE = () => window.WW_GUIDE || null;
+  const GUIDE_AI = () => window.WW_GUIDE_AI || { ask: () => Promise.resolve({ source: 'none', why: 'off' }) };
+
+  // the facts object every answer is built from, and the only thing the model is ever shown
+  function guideFacts() {
+    const G = GUIDE(); if (!G || !S.result) return null;
+    const cm = Math.max(1, Math.ceil(S.result.chosen.length / 78)), fm = Math.max(1, Math.ceil(S.result.fast.length / 78));
+    const label = v => ({ ar: placeLabel(v), en: placeLabel(v) });
+    try {
+      return G.facts({
+        persona: S.persona,
+        chosenEdges: S.result.chosen.edges,
+        fastestEdges: S.result.fast.edges,
+        area: { ar: area.name.ar, en: area.name.en },
+        from: label(S.start), to: label(S.end),
+        contributions: S.contributions,
+        nameOf: w => (w.name ? NM(w.name) : ''),
+        whyText: { ar: bought(cm, fm), en: bought(cm, fm) },
+        areaCoverage: { segments: counts.total, wheelchairTagged: counts.wheelchairTagged, tactileTagged: counts.tactileTagged, litKnown: counts.litKnown, lit: counts.lit }
+      });
+    } catch (e) { return null; }
+  }
+  // where an answer came from, said on the page: the data itself, or a model whose numbers we checked
+  const GUIDE_SRC = () => ({
+    data: L('محسوبة من بيانات هذا الطريق', 'computed from this route\'s data'),
+    model: L('صياغة نموذج لغوي، وكل رقم فيها مطابق لبيانات الطريق', 'worded with a language model; every number in it matches the route data'),
+    rejected: L('صياغة النموذج لم تطابق بيانات الطريق، فهذه الإجابة محسوبة من البيانات مباشرة', 'the wording from the model did not match the route data, so this answer is computed from the data itself'),
+    pending: L('جارٍ البحث في بيانات الطريق…', 'looking through the route data…')
+  });
+  function guideEntry(i) {
+    const e = S.guide.log[i]; if (!e) return '';
+    const src = GUIDE_SRC()[e.src] || GUIDE_SRC().data;
+    return '<div class="qa" data-qa="' + i + '"><p class="qa-q">' + esc(e.q) + '</p>' +
+      (e.a ? '<p class="qa-a">' + esc(e.a) + '</p><p class="qa-src">' + esc(src) + '</p>' +
+        '<button type="button" class="text-button" data-act="guide-speak" data-idx="' + i + '">' + icon('sound') + L('استمع للرد', 'Listen to the answer') + '</button>'
+        : '<p class="qa-a pending" aria-busy="true">' + esc(src) + '</p>') + '</div>';
+  }
+  function guideView() {
+    const G = GUIDE();
+    if (!G || !S.result) return '';
+    // the guide answers about the route on screen: a different route drops the conversation, because an answer
+    // about the old one would read as an answer about this one
+    if (S.guide.rev !== routeRev) { S.guide.rev = routeRev; S.guide.log = []; S.guide.code = ''; }
+    const f = guideFacts(); if (!f) return '';
+    const chips = G.chips(f, S.lang);
+    const mic = !!(window.SpeechRecognition || window.webkitSpeechRecognition);
+    return '<section class="card guide" id="guide"><p class="eyebrow">' + L('مساعد الطريق · إجابات من بيانات هذا الطريق', 'Route guide · answers from this route\'s own data') + '</p>' +
+      '<h2>' + L('اسأل عن هذا الطريق', 'Ask about this route') + '</h2>' +
+      '<p class="guide-brief">' + esc(G.briefing(f, S.lang)) + '</p>' +
+      '<div class="guide-chips" role="group" aria-label="' + L('أسئلة جاهزة', 'Ready-made questions') + '">' +
+        chips.map(c => '<button type="button" data-act="guide-ask" data-q="' + esc(c.q) + '">' + esc(c.q) + '</button>').join('') + '</div>' +
+      '<form id="gform" class="guide-form">' +
+        '<label class="sr-only" for="gq">' + L('سؤالك عن هذا الطريق', 'Your question about this route') + '</label>' +
+        '<input id="gq" type="text" autocomplete="off" placeholder="' + L('اكتب سؤالك… مثال: هل ينفع لكرسي متحرك؟', 'Ask anything… for example: does this work for a wheelchair?') + '">' +
+        (mic ? '<button type="button" class="guide-mic" data-act="guide-mic" aria-pressed="' + S.guide.mic + '" aria-label="' + L('اسأل بصوتك', 'Ask by voice') + '">' + icon(S.guide.mic ? 'stop' : 'sound') + '</button>' : '') +
+        '<button type="submit" class="primary">' + L('اسأل', 'Ask') + '</button></form>' +
+      '<div class="guide-actions"><button type="button" class="text-button" data-act="guide-more">' + icon('route') + L('اشرح لي أكثر', 'Explain more') + '</button></div>' +
+      (S.guide.code ? '<p class="note" role="status">' + esc(S.guide.code) + '</p>' : '') +
+      (S.guide.log.length
+        ? '<div class="guide-log" role="log" aria-live="polite">' + S.guide.log.map((_, i) => guideEntry(i)).join('') + '</div>'
+        : '<p class="note">' + L('الإجابات محسوبة من الطريق المعروض: نفس المسافة والمقاطع والوسوم التي تراها في هذه الصفحة.', 'The answers are computed from the route on screen: the same distance, segments and tags you see on this page.') + '</p>') +
+      '<p class="note">' + L('لا نخمّن: إذا كانت المعلومة غير موجودة في البيانات نقول ذلك صريحًا.', 'We do not guess: where the data does not hold the answer, we say so plainly.') + '</p></section>';
+  }
+  let guideToken = 0;
+  async function askGuide(question, mode) {
+    const G = GUIDE(); if (!G) return;
+    const q = String(question || '').trim();
+    if (!q) return;
+    const f = guideFacts(); if (!f) return;
+    const lang = S.lang, rev = routeRev, token = ++guideToken;
+    const det = G.answer(q, f, lang);
+    S.guide.code = '';
+    // a question the templates can answer is answered at once, with no network: the answer is the same, and the
+    // voice starts without waiting for a model that could only put it in other words
+    if (det.intent !== 'fallback' && mode !== 'more') {
+      S.guide.log.push({ q, a: det.text, src: 'data' });
+      S.live = det.text;
+      return render('gq');
+    }
+    const idx = S.guide.log.push({ q, a: '', src: 'pending' }) - 1;
+    render('gq');
+    const r = await GUIDE_AI().ask(q, f, lang, mode);
+    if (token !== guideToken || rev !== routeRev || lang !== S.lang) return; // the route changed under the answer
+    const entry = S.guide.log[idx]; if (!entry) return;
+    if (r.source === 'model') { entry.a = r.text; entry.src = 'model'; }
+    else { entry.a = mode === 'more' ? G.briefing(f, lang) : det.text; entry.src = r.source === 'rejected' ? 'rejected' : 'data'; }
+    S.live = entry.a;
+    render('gq');
+  }
+  // a guide answer read aloud through the same engine the route uses, so the speech rules are written once
+  function guideSpeak(i) {
+    const e = S.guide.log[i]; if (!e || !e.a) return;
+    const nar = NAR();
+    if (!nar.supported) return voiceFail('noTTS');
+    if (S.speaking) { ++speechToken; stopSpeech(); }
+    if (nar.voices().length && !nar.hasVoice(S.lang)) { S.voiceCode = 'noVoice'; S.live = MSG.noVoice(); return render(); }
+    const token = ++speechToken;
+    S.speaking = true; S.speakingGuide = true; S.speechIndex = 0; S.speechTotal = 1; S.voiceCode = '';
+    render();
+    const mine = nar.speak([e.a], S.lang, st => {
+      if (token !== speechToken) return;
+      if (st.type === 'end') { S.speaking = false; S.speakingGuide = false; S.speechIndex = 0; S.speechTotal = 0; render(); }
+      else if (st.type === 'error') { S.speaking = false; S.speakingGuide = false; voiceFail(st.code || 'noEngine'); }
+    });
+    if (!mine) { S.speaking = false; S.speakingGuide = false; voiceFail('noEngine'); }
+  }
+  // asking by voice, where the browser has a recogniser; the typed box is always there as the way that works
+  let recog = null;
+  function guideMic() {
+    const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (!SR) return;
+    if (recog) { try { recog.stop(); } catch (e) {} recog = null; S.guide.mic = false; return render(); }
+    try { recog = new SR(); } catch (e) { recog = null; return; }
+    recog.lang = isEn() ? 'en-US' : 'ar-EG';
+    recog.interimResults = false; recog.maxAlternatives = 1;
+    S.guide.mic = true; render();
+    recog.onresult = ev => {
+      const t = ev.results && ev.results[0] && ev.results[0][0] && ev.results[0][0].transcript;
+      recog = null; S.guide.mic = false;
+      if (t) askGuide(t); else render();
+    };
+    recog.onerror = () => { recog = null; S.guide.mic = false; S.guide.code = L('لم نسمع سؤالك. اكتبه، أو جرّب مرة أخرى.', 'We did not catch the question. Type it, or try again.'); render(); };
+    recog.onend = () => { if (recog) { recog = null; S.guide.mic = false; render(); } };
+    try { recog.start(); } catch (e) { recog = null; S.guide.mic = false; render(); }
+  }
+
   function routeView() {
     if (!S.result) return '<section role="tabpanel" id="panel-route" aria-labelledby="h1" class="content-page route-page"><p class="eyebrow">نتيجة شفافة خطوة بخطوة</p><h1 id="h1" tabindex="-1">طريقك</h1><div class="empty card"><img src="assets/waywise-icon-navy.png" alt=""><p>لم تحسب طريقًا بعد. اختر البداية والنهاية ومن سيمشي في تبويب «الخريطة»، ثم اضغط «احسب الطريق».</p><button class="primary" data-tab="map">اذهب إلى الخريطة</button></div></section>';
     const r = S.result, cm = Math.max(1, Math.ceil(r.chosen.length / 78)), fm = Math.max(1, Math.ceil(r.fast.length / 78));
@@ -796,6 +928,7 @@
         (rs.length ? '<ul class="why-list">' + rs.map(x => '<li>' + esc(cap(x)) + '</li>').join('') + '</ul>' : '<p>' + L('لم نجد فرقًا في العوامل الموزونة بين الطريقين في البيانات المتاحة.', 'We found no difference in the weighted factors between the two routes in the available data.') + '</p>') +
         '<p class="note">' + L('درجة التكلفة بالدقائق المكافئة: طول المقطع ÷ ١٫٣ م/ث، ثم نضرب الناتج في معاملات الاحتياج. وكلما قل الرقم كان أفضل، والسلالم غير قابلة للمرور على الكرسي المتحرك ومع الطفل.', 'The cost score is in equivalent minutes: segment length ÷ 1.3 m/s, multiplied by the factors for your need. Lower is better; stairs are impassable for a wheelchair or with a child.') + '</p></section>' +
         '<section class="card explain"><h2>' + L('ما وجدناه على هذا الطريق', 'What we found on this route') + '</h2><p>' + explain + '</p></section>' +
+        guideView() +
       '<section class="card gaps"><h2>' + L('ما لا تعرفه البيانات', 'What the data does not know') + '</h2><p>' + L('يمر هذا الطريق بـ ' + CNT(gp.n, 'seg') + '. والمقاطع التي تنقصها كل معلومة:', 'This route has ' + CNT(gp.n, 'seg') + '. Segments missing each fact:') + '</p><ul>' +
         [[gp.noLit, L('بلا وسم إنارة', 'no lighting tag')], [gp.noSurface, L('بلا وسم سطح', 'no surface tag')], [gp.noIncline, L('بلا وسم ميل', 'no slope tag')], [gp.noTactile, L('بلا وسم رصيف تحسس', 'no tactile-paving tag')], [gp.noWheel, L('بلا وسم كراسي متحركة', 'no wheelchair tag')]]
           .map(([k, t]) => '<li><strong>' + NZ(k) + '</strong><span>' + t + '</span></li>').join('') + '</ul>' +
@@ -1069,6 +1202,7 @@
   }
   // what the page says while it reads, and which step it is on
   function listenStateText() {
+    if (S.speakingGuide) return L('جارٍ قراءة رد المساعد. اضغط «إيقاف الاستماع» للتوقف.', 'Reading the guide answer. Press "Stop listening" to stop.');
     return S.speechTotal
       ? L('جارٍ قراءة الخطوة ' + F(S.speechIndex) + ' من ' + F(S.speechTotal) + '. اضغط «إيقاف الاستماع» للتوقف.', 'Reading step ' + F(S.speechIndex) + ' of ' + F(S.speechTotal) + '. Press "Stop listening" to stop.')
       : L('جارٍ قراءة الخطوات بصوت عالٍ. اضغط «إيقاف الاستماع» للتوقف.', 'Reading the steps aloud. Press "Stop listening" to stop.');
@@ -1077,6 +1211,7 @@
   function listenState() {
     const el = root.querySelector('[data-listen-state]');
     if (el) el.textContent = listenStateText();
+    if (S.speakingGuide) return; // an answer is being read: no step of the route is the one being read
     root.querySelectorAll('[data-step]').forEach(x => x.classList.toggle('reading', +x.dataset.step === S.speechIndex - 1));
   }
   // what to do when the device cannot speak: said on the page itself, in plain words, for each system
@@ -1108,7 +1243,7 @@
   }
   function stopSpeech() {
     NAR().stop();
-    S.speaking = false; S.voiceWait = false; S.speechIndex = 0; S.speechTotal = 0;
+    S.speaking = false; S.speakingGuide = false; S.voiceWait = false; S.speechIndex = 0; S.speechTotal = 0;
   }
   // Listen: the route is read in the interface language, one step at a time, starting inside the tap itself
   function speak() {
@@ -1120,7 +1255,7 @@
     // and the page offers the other language
     if (nar.voices().length && !nar.hasVoice(S.lang)) { S.voiceCode = 'noVoice'; S.live = MSG.noVoice(); return render(); }
     const token = ++speechToken, rev = routeRev, lang = S.lang, lines = narrationLines();
-    S.voiceCode = ''; S.voiceWait = false; S.speaking = true; S.speechIndex = 0; S.speechTotal = lines.length; S.live = '';
+    S.voiceCode = ''; S.voiceWait = false; S.speaking = true; S.speakingGuide = false; S.speechIndex = 0; S.speechTotal = lines.length; S.live = '';
     render();
     // the call below queues the first utterance in this same task, which is what Safari and iOS require
     const mine = nar.speak(lines, lang, st => {
@@ -1303,7 +1438,7 @@
     else if (a === 'calc') calculate();
     // a mode change is instant: a view transition here only bought a stall before the colour changed
     else if (a === 'theme') { S.theme = S.theme === 'day' ? 'night' : 'day'; applyMode(); }
-    else if (a === 'lang') animate('lang', () => { if (S.speaking) stopSpeech(); S.voiceCode = ''; S.lang = isEn() ? 'ar' : 'en'; store.set('ww-lang', S.lang); S.live = ''; render('langbtn'); });
+    else if (a === 'lang') animate('lang', () => { if (S.speaking) stopSpeech(); S.voiceCode = ''; S.guide.log = []; S.guide.code = ''; S.lang = isEn() ? 'ar' : 'en'; store.set('ww-lang', S.lang); S.live = ''; render('langbtn'); });
     else if (a === 'contrast') { S.contrast = !S.contrast; applyMode(); }
     else if (a === 'open-drawer') { S.drawer = true; render(); const d = document.getElementById('drawer'); const f = d && d.querySelector('button,[href],input'); if (f) f.focus(); }
     else if (a === 'close-drawer') { S.drawer = false; render(); const m = document.getElementById('menubtn'); if (m) m.focus(); }
@@ -1314,6 +1449,10 @@
     else if (a === 'sheet-start' || a === 'sheet-end') { if (S.selPv) { S.pairTouched = true; if (a === 'sheet-start') { S.start = S.selPv; S.pickNext = 'end'; } else { S.end = S.selPv; S.pickNext = 'start'; } dropResult(); S.selected = null; S.selPv = ''; } render(); }
     else if (a === 'add-tag') { S.contribStreet = S.selected.name; setTab('contribute'); }
     else if (a === 'speak') speak();
+    else if (a === 'guide-ask') askGuide(t.dataset.q);
+    else if (a === 'guide-more') askGuide(L('اشرح لي أكثر عن هذا الطريق', 'Explain more about this route'), 'more');
+    else if (a === 'guide-speak') guideSpeak(+t.dataset.idx);
+    else if (a === 'guide-mic') guideMic();
     // the header button speaks first and then moves to the route tab: speaking has to start in the tap itself,
     // and the tab change is animated, so it cannot be the thing that opens the gesture
     else if (a === 'speak-route') { if (!S.result) { setTab('route'); S.live = L('لم تحسب طريقًا بعد. اختر البداية والنهاية ثم اضغط «احسب الطريق».', 'No route yet. Choose a start and an end, then press "Find the route".'); return render(); } speak(); setTab('route'); }
@@ -1337,6 +1476,7 @@
     else if (t.closest && t.closest('#cform') && t.type === 'radio') { S.answers[t.name] = t.value; render(); const el = root.querySelector('input[name=' + t.name + '][value=' + t.value + ']'); if (el) el.focus(); }
   });
   document.addEventListener('submit', ev => {
+    if (ev.target.id === 'gform') { ev.preventDefault(); const el = document.getElementById('gq'); const q = el ? el.value : ''; if (el) el.value = ''; askGuide(q); return; }
     if (ev.target.id !== 'cform') return; ev.preventDefault();
     if (!S.contribStreet) { S.contribCode = 'noStreet'; return render(); }
     if (!Object.keys(S.answers).length) { S.contribCode = 'noAnswers'; return render(); }
