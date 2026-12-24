@@ -48,6 +48,10 @@
     const v = G.verify(text, facts);
     if (!v.ok) return { source: 'rejected', why: v.why, text };
     if (!G.rightLanguage(text, lang)) return { source: 'rejected', why: 'language', text };
+    // the second guard: a missing tag must never come back as a condition, and a route with gaps must never come
+    // back as safe or suitable (see claims() in js/guide.js, and evidence/guide-unknown.test.js)
+    const cl = G.claims ? G.claims(text, facts) : { ok: true };
+    if (!cl.ok) return { source: 'rejected', why: 'claim:' + cl.bad.map(b => b.why + ':' + b.field).join(','), text };
     return { source: 'model', text, model: data.model || '' };
   }
 

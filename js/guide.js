@@ -45,15 +45,15 @@
   // "بلاط" does not count, and the longest matching word decides, so "غير مضاء" beats "مضاء".
   const INTENTS = [
     ['stairs', ['سلالم', 'سلم', 'درج', 'درجات', 'stairs', 'stair', 'steps']],
-    ['tactile', ['رصيف تحسس', 'تحسس', 'برايل', 'بارز', 'tactile', 'braille']],
-    ['lighting', ['اناره', 'مضاء', 'مضاءه', 'نور', 'اضاءه', 'مظلم', 'معتم', 'لمبات', 'lit', 'lighting', 'light', 'dark', 'unlit']],
-    ['surface', ['سطح', 'اسفلت', 'رصيف', 'مطبات', 'املس', 'ملساء', 'ناعم', 'ناعمه', 'خشن', 'حفر', 'surface', 'smooth', 'pavement', 'rough']],
+    ['tactile', ['رصيف تحسس', 'تحسس', 'برايل', 'بارز', 'ملموس', 'tactile', 'braille']],
+    ['lighting', ['اناره', 'مضاء', 'مضاءه', 'مضيا', 'مضيء', 'منور', 'نور', 'اضاءه', 'مظلم', 'معتم', 'لمبات', 'اشوف', 'شوف', 'see', 'lit', 'lighting', 'light', 'dark', 'unlit', 'visibility']],
+    ['surface', ['سطح', 'اسفلت', 'رصيف', 'مطبات', 'املس', 'ملساء', 'ناعم', 'ناعمه', 'خشن', 'خشونه', 'حفر', 'surface', 'smooth', 'pavement', 'rough']],
     ['slope', ['ميل', 'منحدر', 'منحدرات', 'صاعد', 'هابط', 'طالع', 'نازل', 'طلع', 'نزله', 'slope', 'incline', 'steep', 'hill']],
-    ['unknown', ['مجهول', 'مجهوله', 'مجهولين', 'معروف', 'معروفه', 'ناقص', 'ناقصه', 'معلومات', 'بيانات', 'unknown', 'missing', 'data', 'know']],
+    ['unknown', ['مجهول', 'مجهوله', 'مجهولين', 'معروف', 'معروفه', 'ناقص', 'ناقصه', 'معلومات', 'بيانات', 'عارف', 'عارفه', 'unknown', 'missing', 'data', 'know']],
     ['alternative', ['اسرع', 'بديل', 'اقصر', 'تاني', 'اخر', 'faster', 'fastest', 'quicker', 'alternative', 'other', 'instead', 'shorter']],
     ['distance', ['مسافه', 'وقت', 'كام', 'دقيقه', 'دقايق', 'متر', 'امتار', 'بعيد', 'قريب', 'distance', 'time', 'how long', 'how far', 'metres', 'meters', 'minutes']],
     ['why', ['ليه', 'لماذا', 'ليش', 'السبب', 'سبب', 'افضل', 'احسن', 'ميزه', 'why', 'better', 'reason', 'best']],
-    ['suitable', ['ينفع', 'مناسب', 'مناسبه', 'اقدر', 'امشي', 'استخدم', 'امن', 'امنه', 'خطر', 'مشكله', 'مشاكل', 'suitable', 'ok', 'okay', 'safe', 'can i', 'usable', 'wheelchair']]
+    ['suitable', ['ينفع', 'مناسب', 'مناسبه', 'اقدر', 'امشي', 'استخدم', 'امن', 'امنه', 'اعتمد', 'اتكل', 'اثق', 'اضمن', 'خطر', 'مشكله', 'مشاكل', 'suitable', 'ok', 'okay', 'safe', 'can i', 'usable', 'wheelchair', 'rely', 'trust', 'depend']]
   ];
 
   // Arabic glues its definite article and its prepositions onto the word: السطح، بالطريق، للكرسي. Each token is
@@ -143,8 +143,8 @@
       const c = f.chosen;
       if (c.stairs === 0) {
         return t(lang,
-          'لا سلالم على هذا الطريق في البيانات المتاحة (' + count(c.segments, 'seg', 'ar') + ').' + (f.persona === 'wheelchair' || f.persona === 'child' ? ' ولهذا يصلح للكرسي المتحرك وعربة الطفل من هذه الناحية.' : ''),
-          'No stairs on this route in the available data (' + count(c.segments, 'seg', 'en') + ').' + (f.persona === 'wheelchair' || f.persona === 'child' ? ' That is one reason it works for a wheelchair or a stroller.' : ''));
+          'لا سلالم على هذا الطريق في البيانات المتاحة (' + count(c.segments, 'seg', 'ar') + ').' + (f.persona === 'wheelchair' || f.persona === 'child' ? ' والسلالم هي ما يمنع الكرسي المتحرك وعربة الطفل، فغيابها لا يعني أن الطريق مناسب من كل ناحية.' : ''),
+          'No stairs on this route in the available data (' + count(c.segments, 'seg', 'en') + ').' + (f.persona === 'wheelchair' || f.persona === 'child' ? ' Stairs are what blocks a wheelchair or a stroller, so their absence is not the whole answer.' : ''));
       }
       return t(lang,
         'على هذا الطريق ' + count(c.stairs, 'stair', 'ar') + (c.stairsStreets && c.stairsStreets.length ? ': ' + names(c.stairsStreets, 'ar') : '') + '.',
@@ -335,6 +335,85 @@
     return { ok: true };
   }
 
+  // ---- the second guard: a missing tag must never become a condition, and a gap must never become a pass ----
+  // The number guard above catches an invented number. It cannot catch the failure that matters most for this
+  // project: turning "7 segments carry no lighting tag" into "7 unlit segments", or a route whose surface is
+  // unmapped into "a smooth route". So each sentence is read on its own. A sentence that says what a field's value
+  // is, when the route does not have that value, is a claim the data cannot support; so is a sentence that calls
+  // the route safe or suitable while facts are missing, unless it says plainly that it only speaks for one aspect.
+  // Each entry is a value a sentence can assert, and the test for whether this route actually carries it. A claim
+  // about a value the route does not have is exactly the failure this guard exists for: "7 unlit segments" when the
+  // truth is "7 segments with no lighting tag" fails here because unlit is 0, while "1 segment that is not smooth"
+  // passes because the route does carry one rough segment.
+  const VALUE_WORDS = {
+    l: [
+      { ar: [/غير\s*مضاء/g], en: [/\bunlit\b/g], has: c => c.unlit > 0 },
+      { ar: [/(?<!غير\s*)مضاء/g], en: [/(?<!un)\blit\b/g], has: c => c.lit > 0 },
+      { ar: [/مظلم/g], en: [/\bdark\b/g], has: c => c.unlit > 0 }
+    ],
+    s: [
+      { ar: [/أملس|املس/g], en: [/\bsmooth\b/g], has: c => c.surfaceKnown - c.rough > 0 },
+      { ar: [/خشن/g], en: [/\brough\b|\buneven\b/g], has: c => c.rough > 0 }
+    ],
+    t: [{ ar: [/تحسس|برايل/g], en: [/\btactile\b|\bbraille\b/g], has: c => c.tactile > 0 }],
+    i: [{ ar: [/ميل|منحدر|صاعد|هابط/g], en: [/\bslope\b|\bsteep\b|\bincline\b|\buphill\b|\bdownhill\b/g], has: c => c.slopeKnown > 0 }],
+    w: [{ ar: [/(?:مناسب|صالح|مهيأ)\s*(?:ل|لل)\s*كرسي|ينفع\s*للكرسي/g], en: [/wheelchair[- ]accessible/gi, /suitable for a wheelchair/gi, /works for a wheelchair/gi], has: c => (c.missing || []).indexOf('w') < 0 }]
+  };
+  const UNKNOWN_WORDS = [
+    /لا\s*نعرف/g, /لا\s*تعرف/g, /غير\s*معروف/g, /غير\s*معروفة/g, /مجهول/g, /ناقص/g, /ناقصة/g, /لا\s*يمكن\s*التأكد/g, /لم\s*نتحقق/g, /مش\s*معروف/g, /مش\s*متأكد/g,
+    /بلا\s*وسم/g, /دون\s*وسم/g, /غير\s*موسوم/g, /موسوم/g, /بلا\s*بيانات/g,
+    /\bunknown\b/gi, /\bnot know\b/gi, /\bdon'?t know\b/gi, /\bmissing\b/gi, /\bno data\b/gi, /\bnot tagged\b/gi, /\btagged\b/gi, /\bno tag\b/gi, /\bcannot confirm\b/gi, /\bcan'?t confirm\b/gi, /\bnot sure\b/gi, /\bunverified\b/gi
+  ];
+  const NEGATIONS = [/لا\s/, /ليس/, /ليست/, /دون\s/, /بلا\s/, /لم\s/, /مش\s/, /\bnot\b/gi, /\bno\b/gi, /\bnever\b/gi, /\bwithout\b/gi, /\bcannot\b/gi, /\bcan'?t\b/gi];
+  const QUALIFIERS = [/من\s*هذه\s*الناحية/, /من\s*ناحية/, /من\s*حيث/, /لا\s*سلالم/, /in that respect/gi, /on that count/gi, /no stairs/gi, /for stairs/gi, /as far as stairs/gi];
+  const POSITIVE = { ar: [/ينفع/g, /مناسب/g, /آمن|امن/g, /صالح/g, /ممكن\s*تمشي/g, /تقدر\s*تمشي/g], en: [/\bsuitable\b/gi, /\bsafe\b/gi, /\busable\b/gi, /\bworks for you\b/gi, /\byou can use\b/gi] };
+  const sentences = text => String(text || '').split(/[.!?؟\n]+/).map(x => x.trim()).filter(Boolean);
+  const any = (list, s) => list.some(re => { re.lastIndex = 0; return re.test(s); });
+  // where a value is named, so the words just before it can be read: "no unlit segment" negates the value, "7 unlit
+  // segments" asserts it
+  const at = (list, s) => { for (const re of list) { re.lastIndex = 0; const m = re.exec(s); if (m) return m.index; } return -1; };
+  const NEG_BEFORE = [/(^|\s)(لا|ولا|ليس|ليست|بلا|دون|لم|مش)\s/, /\b(no|none|not|never|without|zero)\b/i];
+
+  // which fields the route does not fully know, for this need
+  function unknownFields(f) {
+    const c = f.chosen || {}, out = {};
+    if (c.litKnown < c.segments) out.l = true;
+    if (c.surfaceKnown < c.segments) out.s = true;
+    if (c.slopeKnown < c.segments) out.i = true;
+    if ((c.tactile || 0) < c.segments) out.t = true;
+    if ((c.missing || []).indexOf('w') >= 0) out.w = true;
+    return out;
+  }
+
+  function claims(text, f) {
+    if (!f || !f.chosen) return { ok: true, bad: [] };
+    const miss = unknownFields(f), bad = [];
+    const c = f.chosen || {};
+    sentences(text).forEach(sentence => {
+      const knows = any(UNKNOWN_WORDS, sentence);
+      Object.keys(VALUE_WORDS).forEach(k => {
+        VALUE_WORDS[k].forEach(v => {
+          let i = at(v.ar, sentence);
+          if (i < 0) i = at(v.en, sentence);
+          if (i < 0) return;
+          if (v.has(c)) return;                       // the route carries this value, so saying it is not a guess
+          if (knows) return;                          // the sentence says the fact is unknown, so it is not asserting it
+          const before = sentence.slice(Math.max(0, i - 18), i);
+          if (any(NEG_BEFORE, before)) return;        // "no unlit segment" names the value to deny it
+          bad.push({ field: k, why: 'value-without-data', sentence: sentence.slice(0, 120) });
+        });
+      });
+      // "it is safe" / "it works for you" while something this need depends on is missing
+      const gaps = Object.keys(miss).length > 0;
+      if (gaps && (any(POSITIVE.ar, sentence) || any(POSITIVE.en, sentence))) {
+        const qualified = any(QUALIFIERS, sentence);
+        const negated = any(NEGATIONS, sentence);
+        if (!knows && !qualified && !negated) bad.push({ field: 'verdict', why: 'passability-without-unknown', sentence: sentence.slice(0, 120) });
+      }
+    });
+    return { ok: bad.length === 0, bad };
+  }
+
   // A language check, so a model that answers in English on the Arabic page is caught before it is read out.
   const arabicShare = s => { const letters = String(s).match(/[\u0600-\u06FF]/g) || []; return letters.length / Math.max(1, String(s).replace(/\s/g, '').length); };
   function rightLanguage(text, lang) {
@@ -405,7 +484,7 @@
 
   window.WW_GUIDE = {
     answer, briefing, chips, fallback, greeting, facts,
-    verify, rightLanguage, detect, fold, count,
+    verify, claims, rightLanguage, detect, fold, count, unknownFields,
     // exported for the tests: the same numbers a model would be allowed to say
     _allowedNumbers: allowedNumbers, _allowedNames: allowedNames
   };
