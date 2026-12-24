@@ -16,6 +16,7 @@
 
   let token = 0;        // only the newest request may talk; an older one is ignored when it ends
   let lines = [];       // what is being read, one entry per step
+  let queue = [];       // the same text split into speakable pieces, each remembering its step
   let lang = 'ar';      // the language of the request
   let at = -1;          // the step being spoken now
   let notify = null;    // the interface's callback
@@ -24,12 +25,38 @@
   let began = false;    // did any audio actually start?
   let utt = null;       // the utterance in flight, so it is not collected while speaking
 
+  // Chrome on Android often answers getVoices() with an empty list on the first call and fills it a moment later.
+  // The list is cached, refreshed on voiceschanged, and refreshed again whenever a request finds it empty.
+  let cache = [];
+  function refresh() { try { cache = synth.getVoices() || []; } catch (e) { cache = []; } return cache; }
+  if (supported && typeof synth.addEventListener === 'function') {
+    try { synth.addEventListener('voiceschanged', refresh); } catch (e) {}
+  }
   function voices(l) {
     if (!supported) return [];
-    let all = [];
-    try { all = synth.getVoices() || []; } catch (e) { return []; }
+    let all = cache.length ? cache : refresh();
     if (!l) return all;
     return all.filter(v => base(v.lang) === base(l));
+  }
+  // long text is cut by Chrome and dropped by some Android engines: one utterance per sentence-sized piece
+  function chunk(text, max) {
+    const t = String(text || '').replace(/\s+/g, ' ').trim();
+    if (!t) return [];
+    if (t.length <= max) return [t];
+    const parts = []; let buf = '';
+    for (const ch of t) { buf += ch; if ('.!?؟'.indexOf(ch) >= 0) { if (buf.trim()) parts.push(buf.trim()); buf = ''; } }
+    if (buf.trim()) parts.push(buf.trim());
+    const out = [];
+    let cur = '';
+    parts.forEach(p => {
+      if ((cur ? cur + ' ' + p : p).length <= max) { cur = cur ? cur + ' ' + p : p; return; }
+      if (cur) out.push(cur);
+      let s2 = p;
+      while (s2.length > max) { let cut = s2.lastIndexOf(' ', max); if (cut < max * 0.5) cut = max; out.push(s2.slice(0, cut).trim()); s2 = s2.slice(cut).trim(); }
+      cur = s2;
+    });
+    if (cur) out.push(cur);
+    return out;
   }
   // the voice for this language: installed on the device first, then the exact region, then the default
   function pick(l) {
@@ -47,18 +74,18 @@
   function next(mine) {
     if (mine !== token) return;
     at++;
-    if (at >= lines.length) { stopTimers(); return finish('end'); }
+    if (at >= queue.length) { stopTimers(); return finish('end'); }
     const v = pick(lang);
     let u;
     try {
-      u = new SpeechSynthesisUtterance(lines[at]);
+      u = new SpeechSynthesisUtterance(queue[at].t);
     } catch (e) { return fail('noEngine', mine); }
     // a voice that is not there yet is not a reason to stay silent: the utterance still carries its language,
     // and the browser picks its own voice for it. Later steps pick again, when the list has arrived.
     u.lang = (v && v.lang) || (lang === 'ar' ? 'ar-EG' : 'en-US');
     if (v) u.voice = v;
     u.rate = 0.98; u.pitch = 1; u.volume = 1;
-    u.onstart = () => { if (mine !== token) return; began = true; if (startTimer) { clearTimeout(startTimer); startTimer = null; } say('step'); };
+    u.onstart = () => { if (mine !== token) return; began = true; if (startTimer) { clearTimeout(startTimer); startTimer = null; } say('step', { index: queue[at].line, total: lines.length }); };
     u.onend = () => { if (mine !== token) return; next(mine); };
     u.onerror = ev => {
       if (mine !== token) return;
@@ -70,18 +97,18 @@
     utt = u;
     try { synth.speak(u); } catch (e) { return fail('noEngine', mine); }
     // a voice that never begins must not leave the button pressed forever
-    if (!startTimer && !began) startTimer = setTimeout(() => { if (mine === token && !began) fail('voiceNoStart', mine); }, 4000);
+    if (!startTimer && !began) startTimer = setTimeout(() => { if (mine === token && !began) fail('voiceNoStart', mine); }, 2500);
   }
   function stopTimers() { clearTimers(); }
   function finish(type) {
-    at = -1; lines = []; utt = null; began = false;
+    at = -1; lines = []; queue = []; utt = null; began = false;
     clearTimers();
     say(type || 'end');
   }
   function fail(code, mine) {
     if (mine !== token) return;
     const wasBegan = began;
-    at = -1; lines = []; utt = null; began = false;
+    at = -1; lines = []; queue = []; utt = null; began = false;
     clearTimers();
     try { synth.cancel(); } catch (e) {}
     say('error', { code: code === 'voiceNoStart' && wasBegan ? 'error' : code });
@@ -91,10 +118,11 @@
     if (!supported) { if (onState) { try { onState({ type: 'error', code: 'noTTS' }); } catch (e) {} } return 0; }
     stop(true); // never two narrators at once; this also clears anything the engine still holds
     lines = (text || []).filter(x => x && String(x).trim());
+    queue = lines.flatMap((x, i) => chunk(x, 180).map(t => ({ t, line: i })));
     lang = l || 'ar';
     notify = onState || null;
     at = -1; began = false;
-    if (!lines.length) return 0;
+    if (!queue.length) return 0;
     const mine = ++token;
     // the first utterance is created and queued in this same call, inside the tap: this is what makes Safari
     // and iOS speak at all
@@ -108,7 +136,7 @@
   function stop(silent) {
     token++;
     const had = at >= 0 || lines.length > 0;
-    at = -1; lines = []; utt = null; began = false;
+    at = -1; lines = []; queue = []; utt = null; began = false;
     clearTimers();
     try { if (supported) synth.cancel(); } catch (e) {}
     if (had && !silent && notify) { try { notify({ type: 'end', index: -1, total: 0 }); } catch (e) {} }
@@ -121,6 +149,7 @@
     hasVoice: l => voices(l).length > 0,
     // what the page needs to explain itself when it cannot speak
     available: () => supported && voices().length > 0,
+    refresh,
     speaking: () => at >= 0
   };
 })();
