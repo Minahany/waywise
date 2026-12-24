@@ -111,6 +111,7 @@
     sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.9 4.9l1.4 1.4m11.4 11.4 1.4 1.4M2 12h2m16 0h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',
     moon: '<path d="M20 15.5A8 8 0 0 1 8.5 4 8 8 0 1 0 20 15.5Z"/>',
     sound: '<path d="M5 10v4h3l4 3V7L8 10H5Zm10-1a4 4 0 0 1 0 6m2-8a7 7 0 0 1 0 10"/>',
+    mic: '<path d="M12 3.5a2.6 2.6 0 0 1 2.6 2.6v4.8a2.6 2.6 0 0 1-5.2 0V6.1A2.6 2.6 0 0 1 12 3.5Z"/><path d="M6.6 11.4a5.4 5.4 0 0 0 10.8 0M12 16.8v3.2m-3.2 0h6.4"/>',
     stop: '<rect x="6" y="6" width="12" height="12" rx="2"/>',
     swap: '<path d="m7 7 3-3m-3 3 3 3M7 7h10m0 10-3 3m3-3-3-3M17 17H7"/>',
     plus: '<path d="M12 5v14M5 12h14"/>', minus: '<path d="M5 12h14"/>',
@@ -152,18 +153,36 @@
   // fetch one area's data file on demand, then build its graph. A classic <script> is used on purpose: fetch()
   // and XHR are blocked on file://, and this app has to run by double-clicking index.html with no server.
   const loading = new Map();
+  // One attempt at one area file, with a timeout. A host that never answers is the failure this exists for: without
+  // a timeout the page waits forever and looks broken, which is what a visitor on weak mobile data actually sees.
+  function loadAreaFile(file, timeoutMs) {
+    return new Promise((res, rej) => {
+      const sc = document.createElement('script');
+      let done = false;
+      const timer = setTimeout(() => { if (done) return; done = true; sc.remove(); rej(new Error('timeout ' + file)); }, timeoutMs);
+      sc.src = file;
+      sc.onload = () => { if (done) return; done = true; clearTimeout(timer); res(); };
+      sc.onerror = () => { if (done) return; done = true; clearTimeout(timer); sc.remove(); rej(new Error('could not load ' + file)); };
+      document.head.appendChild(sc);
+    });
+  }
   function ensureArea(id) {
     const rec = INDEX.find(a => a.id === id) || INDEX[0];
     if (!rec) return Promise.reject(new Error('no areas listed'));
     if (AREAS.some(a => a.id === rec.id)) return Promise.resolve();
     if (loading.has(rec.id)) return loading.get(rec.id);
-    const p = new Promise((res, rej) => {
-      const sc = document.createElement('script');
-      sc.src = rec.file;
-      sc.onload = () => (AREAS.some(a => a.id === rec.id) ? res() : rej(new Error('data file did not register ' + rec.id)));
-      sc.onerror = () => rej(new Error('could not load ' + rec.file));
-      document.head.appendChild(sc);
-    });
+    const p = (async () => {
+      let last = null;
+      for (let attempt = 0; attempt < 3; attempt++) {
+        try {
+          await loadAreaFile(rec.file, 12000 + attempt * 8000);
+          if (AREAS.some(a => a.id === rec.id)) return;
+          last = new Error('data file did not register ' + rec.id);
+        } catch (e) { last = e; }
+        await new Promise(r => setTimeout(r, 600 * (attempt + 1)));
+      }
+      throw last || new Error('could not load ' + rec.file);
+    })();
     p.catch(() => loading.delete(rec.id));
     loading.set(rec.id, p);
     return p;
@@ -852,15 +871,16 @@
       ? '<form id="gform" class="guide-form">' +
         '<label class="sr-only" for="gq">' + L('سؤالك عن هذا الطريق', 'Your question about this route') + '</label>' +
         '<input id="gq" type="text" autocomplete="off" placeholder="' + L('اكتب سؤالك…', 'Ask anything…') + '">' +
-        (mic ? '<button type="button" class="guide-mic" data-act="guide-mic" aria-pressed="' + S.guide.mic + '" aria-label="' + L('اسأل بصوتك', 'Ask by voice') + '">' + icon(S.guide.mic ? 'stop' : 'sound') + '</button>' : '') +
+        (mic ? '<button type="button" class="guide-mic" data-act="guide-mic" aria-pressed="' + S.guide.mic + '" aria-label="' + L('اسأل بصوتك', 'Ask by voice') + '">' + icon(S.guide.mic ? 'stop' : 'mic') + '</button>' : '') +
         '<button type="submit" class="primary">' + L('اسأل', 'Ask') + '</button></form>'
       : '';
-    return '<button type="button" class="guide-fab" id="guidefab" data-act="guide-open" aria-label="' + L('اسأل عن هذا الطريق', 'Ask about this route') + '" aria-expanded="' + open + '" aria-controls="guidesheet">' + icon('sparkP') + '</button>' +
+    return '<button type="button" class="guide-fab" id="guidefab" data-act="guide-open" aria-label="' + L('افتح مساعد الطريق', 'Open the route guide') + '" aria-expanded="' + open + '" aria-controls="guidesheet">' + icon('sparkP') + '</button>' +
       (open
         ? '<div class="guide-sheet' + (hasRoute ? '' : ' compact') + '" id="guidesheet" role="dialog" aria-modal="true" aria-labelledby="guide-title">' +
           '<div class="guide-sheet-head"><h2 id="guide-title">' + L('مساعد الطريق', 'Route guide') + '</h2>' +
           '<button type="button" class="guide-close" data-act="guide-close" aria-label="' + L('إغلاق', 'Close') + '">' + icon('close') + '</button></div>' +
           '<div class="guide-chat" role="log" aria-live="polite">' + chat + '</div>' + chips + form +
+          (hasRoute ? '<p class="guide-privacy">' + L('سؤالك وبيانات هذا الطريق تُرسل إلى نموذج لغوي يصوغ الرد. لا يُرسل حساب ولا اسم ولا موقع جهاز.', 'Your question and this route\'s data go to a language model that words the reply. No account, name or device location is sent.') + '</p>' : '') +
           (S.guide.code ? '<p class="note" role="status">' + esc(S.guide.code) + '</p>' : '') +
           '</div>'
         : '');
@@ -1138,7 +1158,7 @@
     return '<footer class="site-footer"><div class="foot-grid">' +
       '<div class="foot-brand"><img src="' + logo() + '" alt="Waywise"><p>' + L('طريق يناسب احتياجك، لا الأسرع فقط', 'The route that fits, not just the fastest') + '</p></div>' +
       '<nav class="foot-links" aria-label="' + L('روابط سريعة', 'Quick links') + '"><h2>' + L('روابط سريعة', 'Quick links') + '</h2><ul>' + links + '</ul></nav>' +
-      '<div class="foot-privacy"><h2>' + L('الخصوصية', 'Privacy') + '</h2><p>' + L('لا حسابات ولا تتبّع. المساهمات تُحفظ على جهازك فقط، وبيانات الخريطة من OpenStreetMap.', 'No accounts and no tracking. Contributions are saved on your device only, and the map data is from OpenStreetMap.') + '</p></div>' +
+      '<div class="foot-privacy"><h2>' + L('الخصوصية', 'Privacy') + '</h2><p>' + L('لا حسابات ولا تحليلات ولا كوكيز. مساهماتك تبقى على جهازك، وبيانات الخريطة من OpenStreetMap. شيء واحد يخرج من الجهاز: حين تسأل مساعد الطريق، يذهب سؤالك وبيانات هذا الطريق إلى خدمة نموذج لغوي تصوغ الرد، ومنها الاحتياج الذي اخترته والشارعان. لا يُرسل حساب ولا اسم ولا موقع جهاز ولا سجل، ولا يُخزَّن الرد. زر الميكروفون يستخدم التعرّف على الكلام في المتصفح، وفي Chrome يُرسل الصوت إلى Google. و«استمع» يستخدم صوتًا مثبتًا على جهازك.', 'No accounts, no analytics, no cookies. Your contributions stay on your device, and the map data is from OpenStreetMap. One thing does leave the device: when you ask the route guide, that question and the facts of the route on screen go to a language model that words the reply, including the need you picked and the two streets. No account, name, device location or history is sent, and the reply is not stored. The microphone button uses the browser\'s speech recognition, which in Chrome sends the audio to Google. "Listen" uses a voice installed on the device.') + '</p></div>' +
       '<div class="foot-team"><h2>' + L('مَن بنى Waywise', 'Built by') + '</h2><div class="team-card"><span class="avatar" aria-hidden="true">' + L('م', 'M') + '</span><div><strong>' + L('مينا هاني', 'Mina Hany') + '</strong><small>' + L('المطوّر', 'Developer') + '</small></div></div></div>' +
       '</div><p class="foot-note">' + L('Waywise نموذج تجريبي لثلاث مناطق، وليس بديلًا عن الحذر أو عن مساعدة الآخرين.', 'Waywise is a prototype for three demo areas. It is not a substitute for caution or for other people\'s help.') + '</p><div class="foot-base"><span>Waywise © 2026</span><span dir="ltr">© OpenStreetMap contributors · ODbL</span></div></footer>';
   }
@@ -1495,6 +1515,7 @@
     else if (a === 'add-tag') { S.contribStreet = S.selected.name; setTab('contribute'); }
     else if (a === 'speak') speak();
     else if (a === 'guide-open') { S.guide.open = true; render('gq'); }
+    else if (a === 'retry-boot') { location.reload(); }
     else if (a === 'guide-close') { S.guide.open = false; S.guide.code = ''; render('guidefab'); }
     else if (a === 'guide-ask') askGuide(t.dataset.q);
     else if (a === 'guide-more') askGuide(L('اشرح لي أكثر عن هذا الطريق', 'Explain more about this route'), 'more');
@@ -1611,6 +1632,9 @@
     window.addEventListener('hashchange', () => { applyLink(location.hash, false).catch(() => { S.live = L('تعذّر تحميل بيانات هذه المنطقة.', 'Could not load this area\'s data.'); announce(); }); });
   }
   applyLink(location.hash, true).then(start, () => {
-    root.innerHTML = '<div class="app-shell"><main class="content-page"><h1>' + L('تعذّر تحميل البيانات', 'Could not load the data') + '</h1><p>' + L('لم نتمكن من تحميل ملف بيانات المنطقة. تأكد أن مجلد data بجانب ملف index.html.', 'We could not load the area data file. Check that the data folder sits next to index.html.') + '</p></main></div>';
+    root.innerHTML = '<div class="app-shell"><main class="content-page"><h1>' + L('تعذّر تحميل البيانات', 'Could not load the data') + '</h1>' +
+      '<p>' + L('حاولنا ثلاث مرات ولم تصل بيانات المنطقة. قد تكون الشبكة ضعيفة الآن.', 'We tried three times and the area data did not arrive. The connection may be weak right now.') + '</p>' +
+      '<p><button class="primary" data-act="retry-boot">' + L('حاول مرة أخرى', 'Try again') + '</button></p>' +
+      '<p class="note">' + L('إن تكرر الأمر: تأكد أن مجلد data بجانب ملف index.html.', 'If it keeps happening: check that the data folder sits next to index.html.') + '</p></main></div>';
   });
 })();
