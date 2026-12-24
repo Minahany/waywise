@@ -120,6 +120,9 @@ function check(text, f, lang, where) {
   if (!/[.!؟?]/.test(text)) problems.push(where + ': answer has no sentence end');
   const v = GUIDE.verify(text, f);
   if (!v.ok) guardFailures.push({ where, why: v.why, text });
+  // and the claim guard: a missing tag must never be read as a condition (see evidence/guide-unknown.test.js)
+  const cl = GUIDE.claims(text, f);
+  if (!cl.ok) problems.push(where + ': claim ' + cl.bad.map(b => b.why + ':' + b.field).join(','));
   if (!GUIDE.rightLanguage(text, lang)) problems.push(where + ': wrong language');
 }
 

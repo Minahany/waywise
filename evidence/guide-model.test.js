@@ -69,8 +69,9 @@ function post(body, origin) {
     const r = await post({ q, facts: payload(facts), lang, mode });
     const answer = r.json && r.json.answer ? String(r.json.answer).trim() : '';
     const v = answer ? GUIDE.verify(answer, facts) : { ok: false, why: 'no answer' };
+    const cl = answer ? GUIDE.claims(answer, facts) : { ok: false, bad: [] };
     const langOk = answer ? GUIDE.rightLanguage(answer, lang) : false;
-    rows.push({ lang, mode, q, ms: r.ms, status: r.status, model: (r.json && r.json.model) || '', answer, shown: v.ok && langOk, why: v.ok ? (langOk ? '' : 'language') : v.why, error: r.error || (r.json && r.json.error) || '' });
+    rows.push({ lang, mode, q, ms: r.ms, status: r.status, model: (r.json && r.json.model) || '', answer, shown: v.ok && langOk && cl.ok, why: !v.ok ? v.why : (!langOk ? 'language' : (cl.ok ? '' : 'claim:' + cl.bad.map(b => b.why + ':' + b.field).join(','))), error: r.error || (r.json && r.json.error) || '' });
     console.log('[' + lang + '/' + mode + '] ' + q + '\n   -> ' + (answer || '(none: ' + (r.error || (r.json && r.json.error) || r.status) + ')') + '\n   guard: ' + (v.ok ? 'ok' : 'rejected ' + v.why) + ' | lang: ' + langOk + ' | ' + r.ms + 'ms');
   }
   const times = rows.map(r => r.ms).sort((x, y) => x - y);
