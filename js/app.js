@@ -30,7 +30,8 @@
     wheel: [['مقطع واحد موسوم بأنه مناسب للكراسي المتحركة', 'مقطعين موسومين بذلك', 'مقاطع موسومة بذلك', 'مقطعًا موسومًا بذلك'], ['one tagged segment', 'two tagged segments', 'tagged segments']],
     wheelIn: [['مقطع واحد موسوم بأنه مناسب للكراسي المتحركة', 'مقطعان موسومان بذلك', 'مقاطع موسومة بذلك', 'مقطعًا موسومًا بذلك'], ['one tagged segment', 'two tagged segments', 'tagged segments']],
     lit: [['مقطع واحد مضاء', 'مقطعان مضاءان', 'مقاطع مضاءة', 'مقطعًا مضاء'], ['one lit segment', 'two lit segments', 'lit segments']],
-    ans: [['إجابة محفوظة واحدة', 'إجابتان محفوظتان', 'إجابات محفوظة', 'إجابة محفوظة'], ['one answer', 'two answers', 'answers']]
+    ans: [['إجابة محفوظة واحدة', 'إجابتان محفوظتان', 'إجابات محفوظة', 'إجابة محفوظة'], ['one answer', 'two answers', 'answers']],
+    fact: [['معلومة واحدة', 'معلومتان', 'معلومات', 'معلومة'], ['one fact', 'two facts', 'facts']]
   };
   function CNT(n, u) {
     const [ar, en] = UNITS[u];
@@ -719,18 +720,23 @@
     const all = c.unknown === c.uniq.length, allF = f.unknown === f.uniq.length;
     const of = all ? '' : L(' من ' + CNT(c.uniq.length, 'seg'), ' of ' + F(c.uniq.length) + ' segments');
     const ofF = allF ? L(' في كل مقاطع الأسرع', ' on every segment of the fastest') : L(' من ' + F(f.uniq.length) + ' في الأسرع', ' of ' + F(f.uniq.length) + ' on the fastest');
-    const head = all ? L('معلومات ناقصة في كل مقاطع الطريق', 'Missing facts on every segment') : L('معلومات ناقصة في ' + F(c.unknown) + of, 'Missing facts on ' + F(c.unknown) + of);
-    return head + (list ? ' (' + list + ')' : '') + L('، مقابل ' + (allF ? 'كل مقاطع الطريق الأسرع' : F(f.unknown) + ofF), ', against ' + (allF ? 'every segment of the fastest route' : F(f.unknown) + ofF));
+    // plain words, the way a person would say it: this route is missing three facts, and here is how the fastest
+    // route compares, without a clause that has to be read twice
+    const countWord = all ? L('كل مقاطع هذا الطريق', 'every segment of this route') : L(F(c.unknown) + of, F(c.unknown) + of);
+    const head = L('هذا الطريق ينقصه', 'This route is missing') + ' ' + (fields.length ? CNT(fields.length, 'fact') : L('بعض المعلومات', 'some facts')) + ' ' + L('في', 'on') + ' ' + countWord;
+    const tail = allF ? L('، والأسرع ينقصه الشيء نفسه في كل مقاطعه.', ', and the fastest route is missing the same facts on all of its segments.')
+                      : L('، والأسرع ينقصه ' + F(f.unknown) + ofF + '.', ', and the fastest route is missing ' + F(f.unknown) + ofF + '.');
+    return head + (list ? ': ' + list : '') + tail;
   }
-  function bought(cm, fm) {
-    const base = boughtBase(cm, fm);
+  function bought(cm, fm) { return boughtBase(cm, fm); }
+  function boughtNotes(cm, fm) {
     const d0 = cm - fm, extra = [];
     // the honest case the room found: nothing on this route is tagged for this need, so the comparison the sentence
     // makes is about stairs alone, and the sentence has to say that instead of implying the need was weighed
     const blind = S.result.chosen.edges.length > 0 && R && R.isUnknown && S.result.chosen.edges.every(e => R.isUnknown(e.way.tags, S.persona));
     if (blind) extra.push(L('لا مقطع على هذا الطريق موسوم لهذا الاحتياج، فلم نستطع وزنه: الاختيار قام على ما هو موسوم فقط.', 'No segment on this route is tagged for this need, so it could not be weighed: the choice rests on what is tagged.'));
     if (d0 > 0 && fm > 0 && cm > fm * 1.5) extra.push(L('الطريق يستغرق ' + (Math.round(cm / fm * 10) / 10) + ' أضعاف الأسرع، لأن الترتيب يقوم على احتياجك لا على السرعة.', 'This route takes ' + (Math.round(cm / fm * 10) / 10) + ' times the fastest, because the route is scored on your need, not on speed.'));
-    return extra.length ? base + ' ' + extra.join(' ') : base;
+    return extra;
   }
   function boughtBase(cm, fm) {
     const c = routeStats(S.result.chosen.edges), f = routeStats(S.result.fast.edges), d = cm - fm;
@@ -788,12 +794,16 @@
   function compareCards(r, cm, fm) {
     const c = routeStats(r.chosen.edges), f = routeStats(r.fast.edges);
     const stepsTie = c.steps === f.steps, unknownTie = c.unknown === f.unknown;
-    const row = (v, tie) => '<div class="cmp-fact"><b>' + v + '</b>' + (tie ? '<em>' + L('لا فرق بينهما', 'same on both') + '</em>' : '') + '</div>';
-    const card = (cls, who, st, min, len) => '<article class="' + cls + '"><span class="cmp-who">' + who + '</span><div class="cmp-facts">' +
-      row(stepsWord(st.steps), stepsTie) + row(unknownWord(st.unknown, missingList(st.tags)), unknownTie) +
-      '</div><small class="cmp-meta">' + MIN(min) + ' · ' + F(Math.round(len)) + L(' م', ' m') + '</small></article>';
+    // each fact is a list item: a screen reader then says "list, 2 items" and pauses between them, instead of
+    // reading "no stairs 17 unknown segments" as one run-on phrase. The long unknown line also steps down from the
+    // short decisive one, so "no stairs" is the line the eye lands on and the caveat sits under it.
+    const row = (v, tie, wide) => '<li class="cmp-fact' + (wide ? ' wide' : '') + '"><b>' + v + '</b>' + (tie ? '<em>' + L('لا فرق بينهما', 'same on both') + '</em>' : '') + '</li>';
+    const card = (cls, who, st, min, len) => '<article class="' + cls + '"><span class="cmp-who">' + who + '</span><ul class="cmp-facts">' +
+      row(stepsWord(st.steps), stepsTie) + row(unknownWord(st.unknown, missingList(st.tags)), unknownTie, true) +
+      '</ul><small class="cmp-meta">' + MIN(min) + ' · ' + F(Math.round(len)) + L(' م', ' m') + '</small></article>';
     return '<div class="compare">' + card('', L('الأسرع', 'Fastest'), f, fm, r.fast.length) + card('chosen', L('المختار لك', 'Chosen for you'), c, cm, r.chosen.length) +
-      '<p class="bought">' + esc(bought(cm, fm)) + '</p></div>';
+      '<p class="bought">' + esc(bought(cm, fm)) + '</p>' +
+      (boughtNotes(cm, fm).length ? '<p class="bought-note">' + boughtNotes(cm, fm).map(esc).join(' ') + '</p>' : '') + '</div>';
   }
 
   // ---- the route guide: questions about this route, answered from this route ----
