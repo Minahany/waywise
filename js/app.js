@@ -1160,7 +1160,7 @@
       '<nav class="foot-links" aria-label="' + L('روابط سريعة', 'Quick links') + '"><h2>' + L('روابط سريعة', 'Quick links') + '</h2><ul>' + links + '</ul></nav>' +
       '<div class="foot-privacy"><h2>' + L('الخصوصية', 'Privacy') + '</h2><p>' + L('لا حسابات ولا تحليلات ولا كوكيز. مساهماتك تبقى على جهازك، وبيانات الخريطة من OpenStreetMap. شيء واحد يخرج من الجهاز: حين تسأل مساعد الطريق، يذهب سؤالك وبيانات هذا الطريق إلى خدمة نموذج لغوي تصوغ الرد، ومنها الاحتياج الذي اخترته والشارعان. لا يُرسل حساب ولا اسم ولا موقع جهاز ولا سجل، ولا يُخزَّن الرد. زر الميكروفون يستخدم التعرّف على الكلام في المتصفح، وفي Chrome يُرسل الصوت إلى Google. و«استمع» يستخدم صوتًا مثبتًا على جهازك.', 'No accounts, no analytics, no cookies. Your contributions stay on your device, and the map data is from OpenStreetMap. One thing does leave the device: when you ask the route guide, that question and the facts of the route on screen go to a language model that words the reply, including the need you picked and the two streets. No account, name, device location or history is sent, and the reply is not stored. The microphone button uses the browser\'s speech recognition, which in Chrome sends the audio to Google. "Listen" uses a voice installed on the device.') + '</p></div>' +
       '<div class="foot-team"><h2>' + L('مَن بنى Waywise', 'Built by') + '</h2><div class="team-card"><span class="avatar" aria-hidden="true">' + L('م', 'M') + '</span><div><strong>' + L('مينا هاني', 'Mina Hany') + '</strong><small>' + L('المطوّر', 'Developer') + '</small></div></div></div>' +
-      '</div><p class="foot-note">' + L('Waywise نموذج تجريبي لثلاث مناطق، وليس بديلًا عن الحذر أو عن مساعدة الآخرين.', 'Waywise is a prototype for three demo areas. It is not a substitute for caution or for other people\'s help.') + '</p><div class="foot-base"><span>Waywise © 2026</span><span dir="ltr">© OpenStreetMap contributors · ODbL</span></div></footer>';
+      '</div><p class="foot-note">' + L('Waywise نموذج تجريبي لثلاث مناطق، وليس بديلًا عن الحذر أو عن مساعدة الآخرين.', 'Waywise is a prototype for three demo areas. It is not a substitute for caution or for other people\'s help.') + '</p><div class="foot-base"><span dir="ltr">Waywise © 2026</span><span dir="ltr">© OpenStreetMap contributors · ODbL</span></div></footer>';
   }
 
   function drawerView() {
@@ -1632,7 +1632,10 @@
     window.addEventListener('hashchange', () => { applyLink(location.hash, false).catch(() => { S.live = L('تعذّر تحميل بيانات هذه المنطقة.', 'Could not load this area\'s data.'); announce(); }); });
   }
   applyLink(location.hash, true).then(start, () => {
-    root.innerHTML = '<div class="app-shell"><main class="content-page"><h1>' + L('تعذّر تحميل البيانات', 'Could not load the data') + '</h1>' +
+    // render() is what normally sets the direction of the page, and this path runs before it ever could. Without
+    // this line an English message is laid out right to left and every full stop lands at the wrong end.
+    document.documentElement.lang = S.lang; document.documentElement.dir = isEn() ? 'ltr' : 'rtl';
+    root.innerHTML = '<div class="app-shell"><main class="content-page" dir="' + (isEn() ? 'ltr' : 'rtl') + '"><h1>' + L('تعذّر تحميل البيانات', 'Could not load the data') + '</h1>' +
       '<p>' + L('حاولنا ثلاث مرات ولم تصل بيانات المنطقة. قد تكون الشبكة ضعيفة الآن.', 'We tried three times and the area data did not arrive. The connection may be weak right now.') + '</p>' +
       '<p><button class="primary" data-act="retry-boot">' + L('حاول مرة أخرى', 'Try again') + '</button></p>' +
       '<p class="note">' + L('إن تكرر الأمر: تأكد أن مجلد data بجانب ملف index.html.', 'If it keeps happening: check that the data folder sits next to index.html.') + '</p></main></div>';
