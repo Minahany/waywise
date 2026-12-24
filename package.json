@@ -1,0 +1,31 @@
+{
+  "name": "waywise",
+  "version": "1.0.0",
+  "description": "A walking route map for accessibility needs: no stairs, lit streets, tactile paving, a child in tow. Arabic and English, OpenStreetMap data, no build step.",
+  "scripts": {
+    "test": "node --test evidence/",
+    "guide": "node evidence/guide.test.js",
+    "smoke": "node smoke.js",
+    "measure": "node evidence/measure.js"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Minahany/waywise.git"
+  },
+  "keywords": [
+    "accessibility",
+    "walking",
+    "routing",
+    "openstreetmap",
+    "arabic",
+    "rtl"
+  ],
+  "author": "Mina Hany",
+  "license": "MIT",
+  "homepage": "https://github.com/Minahany/waywise#readme",
+  "dependencies": {
+    "jsdom": "^31.3.0"
+  },
+  "private": true,
+  "type": "module"
+}

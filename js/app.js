@@ -30,7 +30,8 @@
     wheel: [['مقطع واحد موسوم بأنه مناسب للكراسي المتحركة', 'مقطعين موسومين بذلك', 'مقاطع موسومة بذلك', 'مقطعًا موسومًا بذلك'], ['one tagged segment', 'two tagged segments', 'tagged segments']],
     wheelIn: [['مقطع واحد موسوم بأنه مناسب للكراسي المتحركة', 'مقطعان موسومان بذلك', 'مقاطع موسومة بذلك', 'مقطعًا موسومًا بذلك'], ['one tagged segment', 'two tagged segments', 'tagged segments']],
     lit: [['مقطع واحد مضاء', 'مقطعان مضاءان', 'مقاطع مضاءة', 'مقطعًا مضاء'], ['one lit segment', 'two lit segments', 'lit segments']],
-    ans: [['إجابة محفوظة واحدة', 'إجابتان محفوظتان', 'إجابات محفوظة', 'إجابة محفوظة'], ['one answer', 'two answers', 'answers']]
+    ans: [['إجابة محفوظة واحدة', 'إجابتان محفوظتان', 'إجابات محفوظة', 'إجابة محفوظة'], ['one answer', 'two answers', 'answers']],
+    fact: [['معلومة واحدة', 'معلومتان', 'معلومات', 'معلومة'], ['one fact', 'two facts', 'facts']]
   };
   function CNT(n, u) {
     const [ar, en] = UNITS[u];
@@ -103,9 +104,15 @@
   const TN = t => (isEn() ? typeEn[t] : typeNames[t]);
   const icons = {
     menu: '<path d="M4 7h16M4 12h16M4 17h16"/>', close: '<path d="m6 6 12 12M18 6 6 18"/>',
+    spark: '<path d="M12 3Q13.6 10.4 21 12Q13.6 13.6 12 21Q10.4 13.6 3 12Q10.4 10.4 12 3Z"/>',
+    sparkF: '<path fill="currentColor" stroke="none" d="M12 2.4Q13.75 10.25 21.6 12Q13.75 13.75 12 21.6Q10.25 13.75 2.4 12Q10.25 10.25 12 2.4Z"/>',
+    sparkP: '<path fill="currentColor" stroke="none" d="M10.3 3.2Q11.65 9.95 18.4 11.3Q11.65 12.65 10.3 19.4Q8.95 12.65 2.2 11.3Q8.95 9.95 10.3 3.2Z"/><path fill="currentColor" stroke="none" d="M18.9 2.3Q19.45 4.85 22 5.4Q19.45 5.95 18.9 8.5Q18.35 5.95 15.8 5.4Q18.35 4.85 18.9 2.3Z"/>',
+    spark2: '<path d="M10.4 3.6Q11.7 10.1 18.2 11.4Q11.7 12.7 10.4 19.2Q9.1 12.7 2.6 11.4Q9.1 10.1 10.4 3.6Z"/><path d="M18.6 2.6Q19.2 5 21.6 5.6Q19.2 6.2 18.6 8.6Q18 6.2 15.6 5.6Q18 5 18.6 2.6Z"/>',
+    chat: '<path d="M4 5.5h16v10.5H9.5L4 20V5.5Z"/>',
     sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.9 4.9l1.4 1.4m11.4 11.4 1.4 1.4M2 12h2m16 0h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',
     moon: '<path d="M20 15.5A8 8 0 0 1 8.5 4 8 8 0 1 0 20 15.5Z"/>',
     sound: '<path d="M5 10v4h3l4 3V7L8 10H5Zm10-1a4 4 0 0 1 0 6m2-8a7 7 0 0 1 0 10"/>',
+    mic: '<path d="M12 3.5a2.6 2.6 0 0 1 2.6 2.6v4.8a2.6 2.6 0 0 1-5.2 0V6.1A2.6 2.6 0 0 1 12 3.5Z"/><path d="M6.6 11.4a5.4 5.4 0 0 0 10.8 0M12 16.8v3.2m-3.2 0h6.4"/>',
     stop: '<rect x="6" y="6" width="12" height="12" rx="2"/>',
     swap: '<path d="m7 7 3-3m-3 3 3 3M7 7h10m0 10-3 3m3-3-3-3M17 17H7"/>',
     plus: '<path d="M12 5v14M5 12h14"/>', minus: '<path d="M5 12h14"/>',
@@ -147,18 +154,36 @@
   // fetch one area's data file on demand, then build its graph. A classic <script> is used on purpose: fetch()
   // and XHR are blocked on file://, and this app has to run by double-clicking index.html with no server.
   const loading = new Map();
+  // One attempt at one area file, with a timeout. A host that never answers is the failure this exists for: without
+  // a timeout the page waits forever and looks broken, which is what a visitor on weak mobile data actually sees.
+  function loadAreaFile(file, timeoutMs) {
+    return new Promise((res, rej) => {
+      const sc = document.createElement('script');
+      let done = false;
+      const timer = setTimeout(() => { if (done) return; done = true; sc.remove(); rej(new Error('timeout ' + file)); }, timeoutMs);
+      sc.src = file;
+      sc.onload = () => { if (done) return; done = true; clearTimeout(timer); res(); };
+      sc.onerror = () => { if (done) return; done = true; clearTimeout(timer); sc.remove(); rej(new Error('could not load ' + file)); };
+      document.head.appendChild(sc);
+    });
+  }
   function ensureArea(id) {
     const rec = INDEX.find(a => a.id === id) || INDEX[0];
     if (!rec) return Promise.reject(new Error('no areas listed'));
     if (AREAS.some(a => a.id === rec.id)) return Promise.resolve();
     if (loading.has(rec.id)) return loading.get(rec.id);
-    const p = new Promise((res, rej) => {
-      const sc = document.createElement('script');
-      sc.src = rec.file;
-      sc.onload = () => (AREAS.some(a => a.id === rec.id) ? res() : rej(new Error('data file did not register ' + rec.id)));
-      sc.onerror = () => rej(new Error('could not load ' + rec.file));
-      document.head.appendChild(sc);
-    });
+    const p = (async () => {
+      let last = null;
+      for (let attempt = 0; attempt < 3; attempt++) {
+        try {
+          await loadAreaFile(rec.file, 12000 + attempt * 8000);
+          if (AREAS.some(a => a.id === rec.id)) return;
+          last = new Error('data file did not register ' + rec.id);
+        } catch (e) { last = e; }
+        await new Promise(r => setTimeout(r, 600 * (attempt + 1)));
+      }
+      throw last || new Error('could not load ' + rec.file);
+    })();
     p.catch(() => loading.delete(rec.id));
     loading.set(rec.id, p);
     return p;
@@ -224,7 +249,7 @@
     'لم يُسمح بالميكروفون. يمكنك إضافة مساهمتك دون تسجيل.': 'Microphone access was not allowed. You can add your contribution without a recording.',
     'اختر نقطة البداية أولًا.': 'Choose a start point first.', 'اختر نقطة النهاية أولًا.': 'Choose an end point first.',
     'البداية والنهاية هي نفس المكان. اختر نقطتين مختلفتين.': 'The start and the end are the same place. Choose two different points.',
-    'آمن: خط أخضر متصل': 'Safe: solid green line', 'متوسط: خط أصفر متقطع': 'Medium: dashed amber line', 'خطر: خط أحمر مع علامة': 'Danger: red line with a marker', 'غير معروف: نقاط رمادية': 'Unknown: grey dots', 'سلالم': 'Stairs', 'طريقك المختار': 'Chosen for you',
+    'آمن: خط أخضر متصل': 'Safe: solid green line', 'تحذير: خط أصفر متقطع': 'Caution: dashed amber line', 'خطر: خط أحمر مع علامة': 'Danger: red line with a marker', 'غير معروف: نقاط رمادية': 'Unknown: grey dots', 'سلالم': 'Stairs', 'طريقك المختار': 'Chosen for you',
     'Waywise — الصفحة الرئيسية': 'Waywise — home'
   };
   function translateDom(node) {
@@ -255,7 +280,8 @@
     persona: 'wheelchair', start: '', end: '', selected: null, pickNext: 'start', copied: null, pairTouched: false, legend: false, recalc: false,
     zoom: 1, pan: { x: 0, y: 0 }, calculating: false, errCode: '', result: null, live: '', speaking: false, voiceWait: false, voiceCode: '', speechIndex: 0, speechTotal: 0,
     contribStreet: '', answers: {}, contribCode: '', contribDelta: null, recording: false, recorded: 0, recId: '', recReady: false, recDurable: null,
-    contributions: loadInit.list, contribWarn: loadInit.bad, contribSaved: true
+    contributions: loadInit.list, contribWarn: loadInit.bad, contribSaved: true,
+    guide: { log: [], code: '', mic: false, rev: -1, open: false, mode: store.get('ww-guide-mode') === 'local' ? 'local' : 'model' }, switching: false
   };
   function saveContribs() {
     const r = store.set('ww-contributions', JSON.stringify(S.contributions));
@@ -324,7 +350,8 @@
     samePoint: () => L('البداية والنهاية هي نفس المكان. اختر نقطتين مختلفتين.', 'The start and the end are the same place. Choose two different points.'),
     noRoute: () => L('لم نجد طريقًا يناسب «' + PP(S.persona, 'name') + '» بين هاتين النقطتين في بيانات هذه المنطقة. قد يكون السبب أن كل طريق ممكن يمر بسلالم أو بمقاطع لا تناسب هذا الاحتياج. جرّب احتياجًا آخر أو نقطتين مختلفتين.', 'We found no route that suits "' + PP(S.persona, 'name') + '" between these two points in this area\'s data. Every possible path may include stairs, or segments that do not suit you. Try another need, or two different points.'),
     noTTS: () => L('جهازك لا يدعم القراءة بصوت عالٍ. يمكنك قراءة الخطوات نصًا.', 'Your device cannot read aloud. You can read the steps as text.'),
-    noVoice: () => L('لا يتوفر صوت عربي على جهازك، فلن نقرأ الخطوات بصوت لغة أخرى. يمكنك قراءتها نصًا.', 'No English voice is available on your device, so we will not read the steps in another language. You can read them as text.'),
+    noVoice: () => L('لا يوجد صوت لهذه اللغة على هذا الجهاز. ثبّت صوتًا من إعدادات الجهاز ← إمكانية الوصول ← تحويل النص إلى كلام، أو اقرأ الرد نصًا.', 'This device has no voice for this language. Install one in Settings → Accessibility → Text-to-speech, or read the answer as text.'),
+    noStart: () => L('بدأ التشغيل ولم يخرج صوت. ارفع مستوى صوت الوسائط، أو ثبّت صوتًا من إعدادات الجهاز ← إمكانية الوصول ← تحويل النص إلى كلام.', 'Playback started but no sound came out. Raise the media volume, or install a voice in Settings → Accessibility → Text-to-speech.'),
     noEngine: () => L('«استمع» لا يعمل على هذا الجهاز لأنه لا يوجد فيه صوت يقرأ. الخطوات مكتوبة في القائمة أدناه، ويمكنك قراءتها بقارئ الشاشة أو بعينيك. وإن أردت أن يقرأها لك الجهاز، فاتبع ما يلي لإضافة صوت.', '"Listen" cannot play on this device because it has no voice to read the steps with. The steps are written in the list below, so you can read them with your screen reader or on the screen. To have the device read them aloud, add a voice as described here.'),
     voiceNoStart: () => L('حاولنا تشغيل الصوت لكنه لم يبدأ، فغالبًا لا يوجد صوت يعمل في جهازك. الخطوات مكتوبة في القائمة أدناه. وإن أردت أن يقرأها لك الجهاز، فاتبع ما يلي.', 'We tried to start the voice, but it did not begin, so there is probably no working voice on your device. The steps are written in the list below. To have the device read them aloud, follow the instructions here.'),
     mic: () => L('لم يُسمح بالميكروفون. يمكنك إضافة مساهمتك دون تسجيل.', 'Microphone access was not allowed. You can add your contribution without a recording.'),
@@ -453,7 +480,7 @@
 
   // The map key sits behind a small button in the map corner, closed by default, so the map is not crowded.
   function legendUI() {
-    const items = [['safe', 'آمن: خط أخضر متصل'], ['medium', 'متوسط: خط أصفر متقطع'], ['danger', 'خطر: خط أحمر مع علامة'], ['unknown', 'غير معروف: نقاط رمادية'], ['stairs', 'سلالم'], ['route', 'طريقك المختار'], ['fast', 'الأسرع']];
+    const items = [['safe', 'آمن: خط أخضر متصل'], ['medium', 'تحذير: خط أصفر متقطع'], ['danger', 'خطر: خط أحمر مع علامة'], ['unknown', 'غير معروف: نقاط رمادية'], ['stairs', 'سلالم'], ['route', 'طريقك المختار'], ['fast', 'الأسرع']];
     return '<button type="button" class="legend-btn" data-act="legend" aria-expanded="' + S.legend + '" aria-controls="legendpanel" aria-label="' + L('مفتاح الخريطة', 'Map key') + '">' + L('؟', '?') + '</button>' +
       '<div class="legend-panel" id="legendpanel"' + (S.legend ? '' : ' hidden') + '><strong>' + L('مفتاح الألوان والأشكال', 'Colour and shape key') + '</strong><div class="lg-list">' +
       items.map(([k, t]) => '<span class="lg-item">' + swatch(k) + '<small>' + t + '</small></span>').join('') + '</div></div>';
@@ -694,10 +721,25 @@
     const all = c.unknown === c.uniq.length, allF = f.unknown === f.uniq.length;
     const of = all ? '' : L(' من ' + CNT(c.uniq.length, 'seg'), ' of ' + F(c.uniq.length) + ' segments');
     const ofF = allF ? L(' في كل مقاطع الأسرع', ' on every segment of the fastest') : L(' من ' + F(f.uniq.length) + ' في الأسرع', ' of ' + F(f.uniq.length) + ' on the fastest');
-    const head = all ? L('معلومات ناقصة في كل مقاطع الطريق', 'Missing facts on every segment') : L('معلومات ناقصة في ' + F(c.unknown) + of, 'Missing facts on ' + F(c.unknown) + of);
-    return head + (list ? ' (' + list + ')' : '') + L('، مقابل ' + (allF ? 'كل مقاطع الطريق الأسرع' : F(f.unknown) + ofF), ', against ' + (allF ? 'every segment of the fastest route' : F(f.unknown) + ofF));
+    // plain words, the way a person would say it: this route is missing three facts, and here is how the fastest
+    // route compares, without a clause that has to be read twice
+    const countWord = all ? L('كل مقاطعه', 'every segment') : L(F(c.unknown) + of, F(c.unknown) + of);
+    const head = L('هذا الطريق ينقصه', 'This route is missing') + ' ' + (fields.length ? CNT(fields.length, 'fact') : L('بعض المعلومات', 'some facts')) + ' ' + L('في', 'on') + ' ' + countWord;
+    const tail = allF ? L('، والأسرع ينقصه الشيء نفسه في كل مقاطعه.', ', and the fastest route is missing the same facts on all of its segments.')
+                      : L('، والأسرع ينقصه ' + F(f.unknown) + ofF + '.', ', and the fastest route is missing ' + F(f.unknown) + ofF + '.');
+    return head + (list ? ': ' + list : '') + tail;
   }
-  function bought(cm, fm) {
+  function bought(cm, fm) { return boughtBase(cm, fm); }
+  function boughtNotes(cm, fm) {
+    const d0 = cm - fm, extra = [];
+    // the honest case the room found: nothing on this route is tagged for this need, so the comparison the sentence
+    // makes is about stairs alone, and the sentence has to say that instead of implying the need was weighed
+    const blind = S.result.chosen.edges.length > 0 && R && R.isUnknown && S.result.chosen.edges.every(e => R.isUnknown(e.way.tags, S.persona));
+    if (blind) extra.push(L('لا مقطع على هذا الطريق موسوم لهذا الاحتياج، فلم نستطع وزنه: الاختيار قام على ما هو موسوم فقط.', 'No segment on this route is tagged for this need, so it could not be weighed: the choice rests on what is tagged.'));
+    if (d0 > 0 && fm > 0 && cm > fm * 1.5) extra.push(L('الطريق يستغرق ' + (Math.round(cm / fm * 10) / 10) + ' أضعاف الأسرع، لأن الترتيب يقوم على احتياجك لا على السرعة.', 'This route takes ' + (Math.round(cm / fm * 10) / 10) + ' times the fastest, because the route is scored on your need, not on speed.'));
+    return extra;
+  }
+  function boughtBase(cm, fm) {
     const c = routeStats(S.result.chosen.edges), f = routeStats(S.result.fast.edges), d = cm - fm;
     const dm = Math.round(S.result.chosen.length) - Math.round(S.result.fast.length); // the difference of the two printed distances, for when the minutes tie
     const head = d > 0 ? BY(d, 'min', 'longer') + L('، لكن ', ', but ')
@@ -753,12 +795,229 @@
   function compareCards(r, cm, fm) {
     const c = routeStats(r.chosen.edges), f = routeStats(r.fast.edges);
     const stepsTie = c.steps === f.steps, unknownTie = c.unknown === f.unknown;
-    const row = (v, tie) => '<div class="cmp-fact"><b>' + v + '</b>' + (tie ? '<em>' + L('لا فرق بينهما', 'same on both') + '</em>' : '') + '</div>';
-    const card = (cls, who, st, min, len) => '<article class="' + cls + '"><span class="cmp-who">' + who + '</span><div class="cmp-facts">' +
-      row(stepsWord(st.steps), stepsTie) + row(unknownWord(st.unknown, missingList(st.tags)), unknownTie) +
-      '</div><small class="cmp-meta">' + MIN(min) + ' · ' + F(Math.round(len)) + L(' م', ' m') + '</small></article>';
+    // each fact is a list item: a screen reader then says "list, 2 items" and pauses between them, instead of
+    // reading "no stairs 17 unknown segments" as one run-on phrase. The long unknown line also steps down from the
+    // short decisive one, so "no stairs" is the line the eye lands on and the caveat sits under it.
+    const row = (v, tie, wide) => '<li class="cmp-fact' + (wide ? ' wide' : '') + '"><b>' + v + '</b>' + (tie ? '<em>' + L('لا فرق بينهما', 'same on both') + '</em>' : '') + '</li>';
+    const card = (cls, who, st, min, len) => '<article class="' + cls + '"><span class="cmp-who">' + who + '</span><ul class="cmp-facts">' +
+      row(stepsWord(st.steps), stepsTie) + row(unknownWord(st.unknown, missingList(st.tags)), unknownTie, true) +
+      '</ul><small class="cmp-meta">' + MIN(min) + ' · ' + F(Math.round(len)) + L(' م', ' m') + '</small></article>';
     return '<div class="compare">' + card('', L('الأسرع', 'Fastest'), f, fm, r.fast.length) + card('chosen', L('المختار لك', 'Chosen for you'), c, cm, r.chosen.length) +
-      '<p class="bought">' + esc(bought(cm, fm)) + '</p></div>';
+      '<p class="bought">' + esc(bought(cm, fm)) + '</p>' +
+      (boughtNotes(cm, fm).length ? '<p class="bought-note">' + boughtNotes(cm, fm).map(esc).join(' ') + '</p>' : '') + '</div>';
+  }
+
+  // ---- the route guide: questions about this route, answered from this route ----
+  // Two halves, on purpose. js/guide.js answers from the facts with no network at all, so the guide works on a
+  // plane, on a bad connection, or when the model is out of quota. js/guide-ai.js asks a model only for the answers
+  // the templates cannot write, and every number it returns is checked against the facts before it reaches the
+  // page: a fluent wrong answer about a street is worse than a plain right one.
+  const GUIDE = () => window.WW_GUIDE || null;
+  const GUIDE_AI = () => window.WW_GUIDE_AI || { ask: () => Promise.resolve({ source: 'none', why: 'off' }) };
+
+  // the facts object every answer is built from, and the only thing the model is ever shown
+  function guideFacts() {
+    const G = GUIDE(); if (!G || !S.result) return null;
+    const cm = Math.max(1, Math.ceil(S.result.chosen.length / 78)), fm = Math.max(1, Math.ceil(S.result.fast.length / 78));
+    const label = v => ({ ar: placeLabel(v), en: placeLabel(v) });
+    try {
+      return G.facts({
+        persona: S.persona,
+        chosenEdges: S.result.chosen.edges,
+        fastestEdges: S.result.fast.edges,
+        area: { ar: area.name.ar, en: area.name.en },
+        from: label(S.start), to: label(S.end),
+        contributions: S.contributions,
+        nameOf: w => (w.name ? NM(w.name) : ''),
+        whyText: { ar: bought(cm, fm), en: bought(cm, fm) },
+        areaCoverage: { segments: counts.total, wheelchairTagged: counts.wheelchairTagged, tactileTagged: counts.tactileTagged, litKnown: counts.litKnown, lit: counts.lit }
+      });
+    } catch (e) { return null; }
+  }
+  // where an answer came from, said on the page: the data itself, or a model whose numbers we checked
+  const GUIDE_SRC = () => ({
+    data: L('محسوبة من بيانات هذا الطريق', 'computed from this route\'s data'),
+    model: L('صياغة نموذج لغوي، وكل رقم فيها مطابق لبيانات الطريق', 'worded with a language model; every number in it matches the route data'),
+    rejected: L('صياغة النموذج لم تطابق بيانات الطريق، فهذه الإجابة محسوبة من البيانات مباشرة', 'the wording from the model did not match the route data, so this answer is computed from the data itself'),
+    pending: L('جارٍ البحث في بيانات الطريق…', 'looking through the route data…'),
+    refusal: L('المساعد يجيب عن هذا الطريق فقط', 'the assistant answers only about this route')
+  });
+  // the conversation, one bubble per turn: the visitor on one side, the assistant on the other
+  function guideEntry(i) {
+    const e = S.guide.log[i]; if (!e) return '';
+    const src = GUIDE_SRC()[e.src] || GUIDE_SRC().data;
+    const last = i === S.guide.log.length - 1;
+    // "explain more" belongs to the answer above it, so it sits with that answer, not under the input row
+    const acts = e.a
+      ? '<div class="chat-actions">' +
+        '<button type="button" class="text-button" data-act="guide-speak" data-idx="' + i + '">' + icon('sound') + L('استمع للرد', 'Listen to the answer') + '</button>' +
+        (last && e.src !== 'refusal'
+          ? '<button type="button" class="text-button" data-act="guide-more">' + L('اشرح لي أكثر', 'Explain more') + '</button>'
+          : '') +
+        '</div>'
+      : '';
+    return '<div class="chat-msg me" data-qa="' + i + '"><p class="chat-bubble">' + esc(e.q) + '</p></div>' +
+      '<div class="chat-msg ai">' + (e.a
+        ? '<p class="chat-bubble">' + esc(e.a) + '</p><p class="chat-src">' + esc(src) + '</p>' + acts
+        : '<p class="chat-bubble pending" aria-busy="true">' + esc(src) + '</p>') + '</div>';
+  }
+  // the two refusals he asked for, in his wording, each with its English line
+  function refuseNoRoute() {
+    return L('عذراً، يجب اختيار الطريق أولاً.', 'Sorry, you need to choose the route first.');
+  }
+  function refuseOutOfScope() {
+    return L('لا أستطيع الوصول للمعلومة المطلوبة', 'I cannot reach the information you asked for.');
+  }
+  // a small button at the bottom of the screen opens the assistant; nothing of it sits in the page
+  function guideAssistant() {
+    const G = GUIDE(); if (!G) return '';
+    const hasRoute = !!(S.result && guideFacts());
+    const open = !!S.guide.open;
+    let chat = '';
+    if (!hasRoute) {
+      chat = '<div class="chat-msg ai"><p class="chat-bubble">' + esc(refuseNoRoute()) + '</p></div>';
+    } else if (S.guide.log.length) {
+      chat = S.guide.log.map((_, i) => guideEntry(i)).join('');
+    } else {
+      const f = guideFacts();
+      chat = '<div class="chat-msg ai"><p class="chat-bubble">' + esc(G.briefing(f, S.lang)) + '</p></div>';
+    }
+    // the suggested questions are there to start a conversation; once it has started they give the room to it
+    const chips = (hasRoute && !S.guide.log.length)
+      ? '<div class="guide-chips" role="group" aria-label="' + L('أسئلة جاهزة', 'Ready-made questions') + '">' +
+        G.chips(guideFacts(), S.lang).map(c => '<button type="button" data-act="guide-ask" data-q="' + esc(c.q) + '">' + esc(c.q) + '</button>').join('') + '</div>'
+      : '';
+    const mic = !!(window.SpeechRecognition || window.webkitSpeechRecognition);
+    const form = hasRoute
+      ? '<form id="gform" class="guide-form">' +
+        '<label class="sr-only" for="gq">' + L('سؤالك عن هذا الطريق', 'Your question about this route') + '</label>' +
+        '<input id="gq" type="text" autocomplete="off" placeholder="' + L('اكتب سؤالك…', 'Ask anything…') + '">' +
+        (mic ? '<button type="button" class="guide-mic" data-act="guide-mic" aria-pressed="' + S.guide.mic + '" aria-label="' + L('اسأل بصوتك', 'Ask by voice') + '">' + icon(S.guide.mic ? 'stop' : 'mic') + '</button>' : '') +
+        '<button type="submit" class="primary">' + L('اسأل', 'Ask') + '</button></form>'
+      : '';
+    const modeUI = hasRoute
+      ? '<div class="guide-mode" role="group" aria-label="' + L('كيف يُكتب الرد', 'How the answer is written') + '">' +
+        '<button type="button" data-act="guide-mode" data-mode="local" aria-pressed="' + (S.guide.mode === 'local') + '">' + L('على جهازك فقط', 'On this device only') + '</button>' +
+        '<button type="button" data-act="guide-mode" data-mode="model" aria-pressed="' + (S.guide.mode === 'model') + '">' + L('بصياغة نموذج لغوي', 'Worded by a language model') + '</button>' +
+        '<p class="guide-mode-note">' + (S.guide.mode === 'local'
+          ? L('لا يخرج شيء من هذه الصفحة. الرد هو المحسوب من بيانات الطريق: أقصر وأبسط.', 'Nothing leaves this page. The answer is the one computed from the route data: shorter and plainer.')
+          : L('يُرسل سؤالك وبيانات هذا الطريق إلى نموذج لغوي يصوغ الرد. لا يُرسل حساب ولا اسم ولا موقع جهاز.', 'Your question and this route\'s data go to a language model that words the reply. No account, name or device location is sent.')) + '</p></div>'
+      : '';
+    return '<button type="button" class="guide-fab" id="guidefab" data-act="guide-open" aria-label="' + L('افتح مساعد الطريق', 'Open the route guide') + '" aria-expanded="' + open + '" aria-controls="guidesheet">' + icon('sparkP') + '</button>' +
+      (open
+        ? '<div class="guide-sheet' + (hasRoute ? '' : ' compact') + '" id="guidesheet" role="dialog" aria-modal="true" aria-labelledby="guide-title">' +
+          '<div class="guide-sheet-head"><h2 id="guide-title">' + L('مساعد الطريق', 'Route guide') + '</h2>' +
+          '<button type="button" class="guide-close" data-act="guide-close" aria-label="' + L('إغلاق', 'Close') + '">' + icon('close') + '</button></div>' +
+          '<div class="guide-chat" role="log" aria-live="polite">' + chat + '</div>' +
+          (S.voiceCode ? '<p class="guide-voice" role="status">' + esc(S.voiceCode === 'noTTS' ? MSG.noTTS() : (S.voiceCode === 'noVoice' ? MSG.noVoice() : MSG.noStart())) + '</p>' : '') + modeUI + chips + form +
+          '<p class="guide-privacy">' + (hasRoute
+            ? (S.guide.mode === 'local'
+              ? L('الوضع: على هذا الجهاز.', 'Mode: on this device.')
+              : L('الوضع: نموذج لغوي.', 'Mode: language model.'))
+            : L('لا شيء يُرسل قبل اختيار طريق.', 'Nothing is sent before a route is chosen.')) + '</p>' +
+          (S.guide.code ? '<p class="note" role="status">' + esc(S.guide.code) + '</p>' : '') +
+          '</div>'
+        : '');
+  }
+  let guideToken = 0;
+  async function askGuide(question, mode) {
+    const G = GUIDE(); if (!G) return;
+    const q = String(question || '').trim();
+    if (!q) return;
+    // no route yet: the assistant says so and answers nothing else
+    const f = guideFacts();
+    if (!f) { S.guide.log.push({ q, a: refuseNoRoute(), src: 'refusal' }); S.live = refuseNoRoute(); return render('gq'); }
+    // the same request typed instead of tapped means the same thing
+    if (!mode && /^(explain more|tell me more|more detail|more details|اشرح( لي)? أكثر|المزيد|تفاصيل أكثر)/i.test(q)) mode = 'more';
+    const lang = S.lang, rev = routeRev, token = ++guideToken;
+    const det = G.answer(q, f, lang);
+    S.guide.code = ''; S.voiceCode = '';
+    // a question the templates can answer is answered at once, with no network: the answer is the same, and the
+    // voice starts without waiting for a model that could only put it in other words
+    // outside the route: a plain refusal, with no model call and no guess
+    if (det.intent === 'fallback' && mode !== 'more') {
+      S.guide.log.push({ q, a: refuseOutOfScope(), src: 'refusal' });
+      S.live = refuseOutOfScope();
+      return render('gq');
+    }
+    if (det.intent !== 'fallback' && mode !== 'more') {
+      S.guide.log.push({ q, a: det.text, src: 'data' });
+      S.live = det.text;
+      return render('gq');
+    }
+    // on-device mode: the answer is the computed one, and nothing is fetched. A question the templates cannot answer
+    // is refused in the same words, and "explain more" gives the computed briefing.
+    if (S.guide.mode === 'local') {
+      const text = mode === 'more' ? G.briefing(f, lang) : (det.intent === 'fallback' ? refuseOutOfScope() : det.text);
+      S.guide.log.push({ q, a: text, src: mode === 'more' ? 'data' : (det.intent === 'fallback' ? 'refusal' : 'data') });
+      S.live = text;
+      return render('gq');
+    }
+    const idx = S.guide.log.push({ q, a: '', src: 'pending' }) - 1;
+    render('gq');
+    const r = await GUIDE_AI().ask(q, f, lang, mode);
+    if (token !== guideToken || rev !== routeRev || lang !== S.lang) return; // the route changed under the answer
+    const entry = S.guide.log[idx]; if (!entry) return;
+    if (r.source === 'model') { entry.a = r.text; entry.src = 'model'; }
+    else { entry.a = mode === 'more' ? G.briefing(f, lang) : det.text; entry.src = r.source === 'rejected' ? 'rejected' : 'data'; }
+    S.live = entry.a;
+    render('gq');
+  }
+  // a guide answer read aloud through the same engine the route uses, so the speech rules are written once
+  function guideSpeak(i) {
+    const e = S.guide.log[i]; if (!e || !e.a) return;
+    const nar = NAR();
+    if (!nar.supported) return guideVoiceFail('noTTS');
+    if (S.speaking) { ++speechToken; stopSpeech(); }
+    const token = ++speechToken;
+    // no voice list yet is not a reason to refuse: Android fills it late, and the engine may still speak. The tap
+    // stays synchronous, and if nothing has started shortly after it, the panel says what is wrong.
+    nar.refresh && nar.refresh();
+    // a device with voices but none for this language must not read Arabic in an English voice: it says so instead.
+    // Only an empty list is given the benefit of the doubt, because Android publishes its list late.
+    const list = nar.voices();
+    if (list.length && !nar.hasVoice(S.lang)) return guideVoiceFail('noVoice');
+    S.speaking = true; S.speakingGuide = true; S.speechIndex = 0; S.speechTotal = 1; S.voiceCode = ''; S.voiceWait = true;
+    render();
+    const mine = nar.speak([e.a], S.lang, st => {
+      if (token !== speechToken) return;
+      if (st.type === 'step' || st.type === 'start') { if (S.voiceWait) { S.voiceWait = false; render(); } return; }
+      if (st.type === 'end') { S.speaking = false; S.speakingGuide = false; S.voiceWait = false; S.speechIndex = 0; S.speechTotal = 0; render(); }
+      else if (st.type === 'error') { S.speaking = false; S.speakingGuide = false; S.voiceWait = false; guideVoiceFail(st.code || 'noEngine'); }
+    });
+    if (!mine) { S.speaking = false; S.speakingGuide = false; S.voiceWait = false; return guideVoiceFail('noEngine'); }
+    setTimeout(() => {
+      if (token !== speechToken || !S.voiceWait) return;
+      // the engine never started: name the reason the device actually has
+      S.speaking = false; S.speakingGuide = false; S.voiceWait = false;
+      guideVoiceFail(nar.hasVoice(S.lang) ? 'noStart' : 'noVoice');
+    }, 1400);
+  }
+  // the assistant keeps its own failure line, inside the panel, where the button that failed is
+  function guideVoiceFail(code) {
+    S.voiceCode = code === 'noTTS' ? 'noTTS' : (code === 'noVoice' ? 'noVoice' : 'noStart');
+    S.speaking = false; S.speakingGuide = false; S.voiceWait = false;
+    S.live = code === 'noTTS' ? MSG.noTTS() : (code === 'noVoice' ? MSG.noVoice() : MSG.noStart());
+    render();
+  }
+  // asking by voice, where the browser has a recogniser; the typed box is always there as the way that works
+  let recog = null;
+  function guideMic() {
+    const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (!SR) return;
+    if (recog) { try { recog.stop(); } catch (e) {} recog = null; S.guide.mic = false; return render(); }
+    try { recog = new SR(); } catch (e) { recog = null; return; }
+    recog.lang = isEn() ? 'en-US' : 'ar-EG';
+    recog.interimResults = false; recog.maxAlternatives = 1;
+    S.guide.mic = true; render();
+    recog.onresult = ev => {
+      const t = ev.results && ev.results[0] && ev.results[0][0] && ev.results[0][0].transcript;
+      recog = null; S.guide.mic = false;
+      if (t) askGuide(t); else render();
+    };
+    recog.onerror = () => { recog = null; S.guide.mic = false; S.guide.code = L('لم نسمع سؤالك. اكتبه، أو جرّب مرة أخرى.', 'We did not catch the question. Type it, or try again.'); render(); };
+    recog.onend = () => { if (recog) { recog = null; S.guide.mic = false; render(); } };
+    try { recog.start(); } catch (e) { recog = null; S.guide.mic = false; render(); }
   }
 
   function routeView() {
@@ -951,7 +1210,7 @@
       '<div class="about-grid thirds">' +
       card(L('المساهمات', 'Contributions'), L('في هذا العرض تُحفظ المساهمات على جهازك فقط. لتصبح المساهمات حقيقية ومشتركة بين الناس نحتاج خادمًا ومراجعة.', 'In this demo, contributions are saved on your device only. To make them real and shared between people we would need a server and moderation.')) +
       card(L('بيان الإتاحة', 'Accessibility statement'), L('صُمّم Waywise ليعمل بلوحة المفاتيح، ويدعم الوضع الليلي والتباين العالي. لم نختبره بعد على قارئات شاشة حقيقية، وسنذكر نتائج الاختبار هنا حين تكتمل.', 'Waywise is designed to work with a keyboard, and supports night mode and high contrast. We have not yet tested it with real screen readers, and we will report the results here when they are done.')) +
-      card(L('تنبيه', 'Notice'), L('Waywise نموذج تجريبي لثلاث مناطق، وليس بديلًا عن الحذر أو عن مساعدة الآخرين.', 'Waywise is a prototype for three demo areas. It is not a substitute for caution or for other people\'s help.')) +
+      card(L('تنبيه', 'Notice'), L('Waywise نموذج تجريبي لثلاث مناطق، وليس بديلًا عن الحذر أو عن مساعدة الآخرين. هذا عرض للفكرة، والمنتج الحقيقي أوسع من ذلك.', 'Waywise is a prototype for three demo areas. It is not a substitute for caution or for other people\'s help. This is a demo of the idea, and the real product is bigger.')) +
       '</div>' +
       '<section class="card dev-card"><h2>' + L('المطوّر', 'Developer') + '</h2><div class="team-card"><span class="avatar" aria-hidden="true">' + L('م', 'M') + '</span><div><strong>' + L('مينا هاني', 'Mina Hany') + '</strong><small>' + L('البناء والتطوير', 'Built by') + '</small></div></div><p>' + L('بنى Waywise: خريطة مرسومة من بيانات OpenStreetMap وخوارزمية تختار الطريق حسب احتياج كل شخص.', 'Built Waywise: a map drawn from OpenStreetMap data and a routing method that picks the route for each person\'s needs.') + '</p></section></section>';
   }
@@ -961,9 +1220,9 @@
     return '<footer class="site-footer"><div class="foot-grid">' +
       '<div class="foot-brand"><img src="' + logo() + '" alt="Waywise"><p>' + L('طريق يناسب احتياجك، لا الأسرع فقط', 'The route that fits, not just the fastest') + '</p></div>' +
       '<nav class="foot-links" aria-label="' + L('روابط سريعة', 'Quick links') + '"><h2>' + L('روابط سريعة', 'Quick links') + '</h2><ul>' + links + '</ul></nav>' +
-      '<div class="foot-privacy"><h2>' + L('الخصوصية', 'Privacy') + '</h2><p>' + L('لا حسابات ولا تتبّع. المساهمات تُحفظ على جهازك فقط، وبيانات الخريطة من OpenStreetMap.', 'No accounts and no tracking. Contributions are saved on your device only, and the map data is from OpenStreetMap.') + '</p></div>' +
+      '<div class="foot-privacy"><h2>' + L('الخصوصية', 'Privacy') + '</h2><p>' + L('لا حسابات ولا تحليلات ولا كوكيز. مساهماتك تبقى على جهازك، وبيانات الخريطة من OpenStreetMap. شيء واحد يخرج من الجهاز: حين تسأل مساعد الطريق، يذهب سؤالك وبيانات هذا الطريق إلى خدمة نموذج لغوي تصوغ الرد، ومنها الاحتياج الذي اخترته والشارعان. لا يُرسل حساب ولا اسم ولا موقع جهاز ولا سجل، ولا يُخزَّن الرد. زر الميكروفون يستخدم التعرّف على الكلام في المتصفح، وفي Chrome يُرسل الصوت إلى Google. و«استمع» يستخدم صوتًا مثبتًا على جهازك.', 'No accounts, no analytics, no cookies. Your contributions stay on your device, and the map data is from OpenStreetMap. One thing does leave the device: when you ask the route guide, that question and the facts of the route on screen go to a language model that words the reply, including the need you picked and the two streets. No account, name, device location or history is sent, and the reply is not stored. The microphone button uses the browser\'s speech recognition, which in Chrome sends the audio to Google. "Listen" uses a voice installed on the device.') + '</p></div>' +
       '<div class="foot-team"><h2>' + L('مَن بنى Waywise', 'Built by') + '</h2><div class="team-card"><span class="avatar" aria-hidden="true">' + L('م', 'M') + '</span><div><strong>' + L('مينا هاني', 'Mina Hany') + '</strong><small>' + L('المطوّر', 'Developer') + '</small></div></div></div>' +
-      '</div><p class="foot-note">' + L('Waywise نموذج تجريبي لثلاث مناطق، وليس بديلًا عن الحذر أو عن مساعدة الآخرين.', 'Waywise is a prototype for three demo areas. It is not a substitute for caution or for other people\'s help.') + '</p><div class="foot-base"><span>Waywise © 2026</span><span dir="ltr">© OpenStreetMap contributors · ODbL</span></div></footer>';
+      '</div><p class="foot-note">' + L('Waywise نموذج تجريبي لثلاث مناطق، وليس بديلًا عن الحذر أو عن مساعدة الآخرين.', 'Waywise is a prototype for three demo areas. It is not a substitute for caution or for other people\'s help.') + '</p><div class="foot-base"><span dir="ltr">Waywise © 2026</span><span dir="ltr">© OpenStreetMap contributors · ODbL</span></div></footer>';
   }
 
   function drawerView() {
@@ -1003,16 +1262,17 @@
     const setPref = (k, v) => { if (store.get(k) !== v) store.set(k, v); };
     setPref('ww-theme', S.theme); setPref('ww-contrast', String(S.contrast));
     document.documentElement.lang = S.lang; document.documentElement.dir = isEn() ? 'ltr' : 'rtl';
-    { const lab = tabs.find(t => t.id === S.tab).label; document.title = 'Waywise — ' + (isEn() ? EN[lab] : lab); }
+    { const lab = tabs.find(t => t.id === S.tab).label; document.title = isEn() ? 'Waywise — ' + EN[lab] + ' · a walking map for accessibility needs' : 'Waywise — ' + lab + ' · خريطة مشي تناسب احتياجك'; }
     const page = { map: mapView, route: routeView, contribute: contributeView, about: aboutView }[S.tab]();
-    root.innerHTML = '<div class="app-shell"><a class="skip-link" href="#main">تخطَّ إلى المحتوى الرئيسي</a><header class="topbar"><a class="logo-link" href="#main" aria-label="Waywise — الصفحة الرئيسية" data-tab="map"><img src="' + logo() + '" alt="Waywise"></a><div class="desktop-nav">' + navTabs(false) + '</div><div class="desktop-actions"><button class="icon-button" aria-label="' + (S.theme === 'day' ? L('التبديل إلى الوضع الليلي', 'Switch to night mode') : L('التبديل إلى الوضع النهاري', 'Switch to day mode')) + '" aria-pressed="' + (S.theme === 'night') + '" data-act="theme">' + icon(S.theme === 'day' ? 'moon' : 'sun') + '</button>' + (S.speaking ? '<button class="listen-mini on" data-act="speak" aria-pressed="true">' + icon('stop') + ' ' + L('إيقاف الاستماع', 'Stop listening') + '</button>' : '<button class="listen-mini" data-act="speak-route">' + icon('sound') + ' ' + L('الاستماع', 'Listen') + '</button>') + '<button class="contrast-button" aria-pressed="' + S.contrast + '" data-act="contrast"><span></span>تباين عالٍ</button></div><button class="lang-button" id="langbtn" data-act="lang" lang="' + L('en', 'ar') + '"><span class="lg-opt' + (isEn() ? '' : ' on') + '" aria-hidden="true">العربية</span><span class="lg-opt' + (isEn() ? ' on' : '') + '" aria-hidden="true">English</span><span class="sr-only">' + L('تغيير اللغة إلى الإنجليزية', 'Switch to Arabic') + '</span></button><button class="menu-button" aria-label="' + L('فتح القائمة', 'Open the menu') + '" aria-expanded="' + S.drawer + '" data-act="open-drawer" id="menubtn">' + icon('menu') + '</button></header>' +
-      drawerView() + '<main id="main" tabindex="-1">' + page + '</main><nav aria-label="' + L('التنقل السفلي', 'Bottom navigation') + '">' + navTabs(true) + '</nav>' + footerView() + '</div>';
+    root.innerHTML = '<div class="app-shell">' + (S.switching ? '<div class="switch-badge" role="status">' + L('جارٍ تبديل اللغة…', 'Switching language…') + '</div>' : '') + '<a class="skip-link" href="#main">تخطَّ إلى المحتوى الرئيسي</a><header class="topbar"><a class="logo-link" href="#main" aria-label="Waywise — الصفحة الرئيسية" data-tab="map"><img src="' + logo() + '" alt="Waywise"></a><div class="desktop-nav">' + navTabs(false) + '</div><div class="desktop-actions"><button class="icon-button" aria-label="' + (S.theme === 'day' ? L('التبديل إلى الوضع الليلي', 'Switch to night mode') : L('التبديل إلى الوضع النهاري', 'Switch to day mode')) + '" aria-pressed="' + (S.theme === 'night') + '" data-act="theme">' + icon(S.theme === 'day' ? 'moon' : 'sun') + '</button>' + (S.speaking ? '<button class="listen-mini on" data-act="speak" aria-pressed="true">' + icon('stop') + ' ' + L('إيقاف الاستماع', 'Stop listening') + '</button>' : '<button class="listen-mini" data-act="speak-route">' + icon('sound') + ' ' + L('الاستماع', 'Listen') + '</button>') + '<button class="contrast-button" aria-pressed="' + S.contrast + '" data-act="contrast"><span></span>تباين عالٍ</button></div><button class="lang-button" id="langbtn" data-act="lang" lang="' + L('en', 'ar') + '"><span class="lg-opt' + (isEn() ? '' : ' on') + '" aria-hidden="true">العربية</span><span class="lg-opt' + (isEn() ? ' on' : '') + '" aria-hidden="true">English</span><span class="sr-only">' + L('تغيير اللغة إلى الإنجليزية', 'Switch to Arabic') + '</span></button><button class="menu-button" aria-label="' + L('فتح القائمة', 'Open the menu') + '" aria-expanded="' + S.drawer + '" data-act="open-drawer" id="menubtn">' + icon('menu') + '</button></header>' +
+      drawerView() + '<main id="main" tabindex="-1">' + page + '</main>' + guideAssistant() + '<nav aria-label="' + L('التنقل السفلي', 'Bottom navigation') + '">' + navTabs(true) + '</nav>' + footerView() + '</div>';
     // phones and tablets: the question comes before the answer, so the area picker joins the top of the planner card
     if (window.matchMedia('(max-width:1023px)').matches) {
       const pl = root.querySelector('.planner'), pk = root.querySelector('.area-picker');
       if (pl && pk && pk.parentElement !== pl) pl.insertBefore(pk, pl.firstElementChild);
     }
     translateDom(root);
+    { const chat = root.querySelector('.guide-chat'); if (chat) chat.scrollTop = chat.scrollHeight; }
     refit();
     announce();
     if (fname) { const el = root.querySelector('input[name=persona][value=' + fname + ']'); if (el) el.focus(); }
@@ -1069,6 +1329,7 @@
   }
   // what the page says while it reads, and which step it is on
   function listenStateText() {
+    if (S.speakingGuide) return L('جارٍ قراءة رد المساعد. اضغط «إيقاف الاستماع» للتوقف.', 'Reading the guide answer. Press "Stop listening" to stop.');
     return S.speechTotal
       ? L('جارٍ قراءة الخطوة ' + F(S.speechIndex) + ' من ' + F(S.speechTotal) + '. اضغط «إيقاف الاستماع» للتوقف.', 'Reading step ' + F(S.speechIndex) + ' of ' + F(S.speechTotal) + '. Press "Stop listening" to stop.')
       : L('جارٍ قراءة الخطوات بصوت عالٍ. اضغط «إيقاف الاستماع» للتوقف.', 'Reading the steps aloud. Press "Stop listening" to stop.');
@@ -1077,6 +1338,7 @@
   function listenState() {
     const el = root.querySelector('[data-listen-state]');
     if (el) el.textContent = listenStateText();
+    if (S.speakingGuide) return; // an answer is being read: no step of the route is the one being read
     root.querySelectorAll('[data-step]').forEach(x => x.classList.toggle('reading', +x.dataset.step === S.speechIndex - 1));
   }
   // what to do when the device cannot speak: said on the page itself, in plain words, for each system
@@ -1108,7 +1370,7 @@
   }
   function stopSpeech() {
     NAR().stop();
-    S.speaking = false; S.voiceWait = false; S.speechIndex = 0; S.speechTotal = 0;
+    S.speaking = false; S.speakingGuide = false; S.voiceWait = false; S.speechIndex = 0; S.speechTotal = 0;
   }
   // Listen: the route is read in the interface language, one step at a time, starting inside the tap itself
   function speak() {
@@ -1120,7 +1382,7 @@
     // and the page offers the other language
     if (nar.voices().length && !nar.hasVoice(S.lang)) { S.voiceCode = 'noVoice'; S.live = MSG.noVoice(); return render(); }
     const token = ++speechToken, rev = routeRev, lang = S.lang, lines = narrationLines();
-    S.voiceCode = ''; S.voiceWait = false; S.speaking = true; S.speechIndex = 0; S.speechTotal = lines.length; S.live = '';
+    S.voiceCode = ''; S.voiceWait = false; S.speaking = true; S.speakingGuide = false; S.speechIndex = 0; S.speechTotal = lines.length; S.live = '';
     render();
     // the call below queues the first utterance in this same task, which is what Safari and iOS require
     const mine = nar.speak(lines, lang, st => {
@@ -1303,7 +1565,17 @@
     else if (a === 'calc') calculate();
     // a mode change is instant: a view transition here only bought a stall before the colour changed
     else if (a === 'theme') { S.theme = S.theme === 'day' ? 'night' : 'day'; applyMode(); }
-    else if (a === 'lang') animate('lang', () => { if (S.speaking) stopSpeech(); S.voiceCode = ''; S.lang = isEn() ? 'ar' : 'en'; store.set('ww-lang', S.lang); S.live = ''; render('langbtn'); });
+    else if (a === 'lang') {
+      // the switch rebuilds the page and the map, about 1.3s on a slow phone under throttle, so the badge has to be
+      // on screen before the work starts rather than after it finishes
+      if (S.switching) return;
+      S.switching = true; render();
+      setTimeout(() => {
+        if (S.speaking) stopSpeech();
+        S.voiceCode = ''; S.guide.log = []; S.guide.code = '';
+        S.lang = isEn() ? 'ar' : 'en'; store.set('ww-lang', S.lang); S.live = ''; S.switching = false; render('langbtn');
+      }, 80);
+    }
     else if (a === 'contrast') { S.contrast = !S.contrast; applyMode(); }
     else if (a === 'open-drawer') { S.drawer = true; render(); const d = document.getElementById('drawer'); const f = d && d.querySelector('button,[href],input'); if (f) f.focus(); }
     else if (a === 'close-drawer') { S.drawer = false; render(); const m = document.getElementById('menubtn'); if (m) m.focus(); }
@@ -1314,6 +1586,14 @@
     else if (a === 'sheet-start' || a === 'sheet-end') { if (S.selPv) { S.pairTouched = true; if (a === 'sheet-start') { S.start = S.selPv; S.pickNext = 'end'; } else { S.end = S.selPv; S.pickNext = 'start'; } dropResult(); S.selected = null; S.selPv = ''; } render(); }
     else if (a === 'add-tag') { S.contribStreet = S.selected.name; setTab('contribute'); }
     else if (a === 'speak') speak();
+    else if (a === 'guide-open') { S.guide.open = true; render('gq'); const q = document.getElementById('gq'); if (q) q.focus(); else { const c = document.querySelector('.guide-close'); if (c) c.focus(); } }
+    else if (a === 'retry-boot') { location.reload(); }
+    else if (a === 'guide-close') { S.guide.open = false; S.guide.code = ''; render('guidefab'); }
+    else if (a === 'guide-ask') askGuide(t.dataset.q);
+    else if (a === 'guide-mode') { S.guide.mode = t.dataset.mode === 'model' ? 'model' : 'local'; store.set('ww-guide-mode', S.guide.mode); S.live = S.guide.mode === 'local' ? L('الإجابة على جهازك، ولا يخرج شيء من الصفحة.', 'Answered on this device; nothing leaves the page.') : L('الإجابة بصياغة نموذج لغوي.', 'Answers are worded by a language model.'); render(); }
+    else if (a === 'guide-more') askGuide(L('اشرح لي أكثر عن هذا الطريق', 'Explain more about this route'), 'more');
+    else if (a === 'guide-speak') guideSpeak(+t.dataset.idx);
+    else if (a === 'guide-mic') guideMic();
     // the header button speaks first and then moves to the route tab: speaking has to start in the tap itself,
     // and the tab change is animated, so it cannot be the thing that opens the gesture
     else if (a === 'speak-route') { if (!S.result) { setTab('route'); S.live = L('لم تحسب طريقًا بعد. اختر البداية والنهاية ثم اضغط «احسب الطريق».', 'No route yet. Choose a start and an end, then press "Find the route".'); return render(); } speak(); setTab('route'); }
@@ -1331,12 +1611,13 @@
     const t = ev.target;
     if (t.id === 'start') { S.start = t.value; S.pairTouched = true; if (S.errCode === 'noStart' || S.errCode === 'noEnd') S.errCode = ''; dropResult(); render('start'); }
     else if (t.id === 'end') { S.end = t.value; S.pairTouched = true; if (S.errCode === 'noStart' || S.errCode === 'noEnd') S.errCode = ''; dropResult(); render('end'); }
-    else if (t.name === 'persona') { S.persona = t.value; const had = !!S.result, pair = S.start + '|' + S.end; personaPair(); if (had) dropResult(); if (S.start + '|' + S.end !== pair || had) autoRoute(); if (had && !S.result) S.recalc = true; render(); }
+    else if (t.name === 'persona') { S.persona = t.value; const had = !!S.result, pair = S.start + '|' + S.end; if (had) dropResult(); if (S.start + '|' + S.end !== pair || had) autoRoute(); if (had && !S.result) S.recalc = true; render(); }
     else if (t.id === 'cstreet') { S.contribStreet = t.value; render('cstreet'); }
     else if (t.id === 'presetSel' && t.value) { const [pa, pp] = t.value.split('|'); preset(pa, pp); }
     else if (t.closest && t.closest('#cform') && t.type === 'radio') { S.answers[t.name] = t.value; render(); const el = root.querySelector('input[name=' + t.name + '][value=' + t.value + ']'); if (el) el.focus(); }
   });
   document.addEventListener('submit', ev => {
+    if (ev.target.id === 'gform') { ev.preventDefault(); const el = document.getElementById('gq'); const q = el ? el.value : ''; if (el) el.value = ''; askGuide(q); return; }
     if (ev.target.id !== 'cform') return; ev.preventDefault();
     if (!S.contribStreet) { S.contribCode = 'noStreet'; return render(); }
     if (!Object.keys(S.answers).length) { S.contribCode = 'noAnswers'; return render(); }
@@ -1358,6 +1639,17 @@
     if (ev.key === 'Escape' && S.legend) { S.legend = false; render(); const b = root.querySelector('[data-act="legend"]'); if (b) b.focus(); return; }
     const tb = ev.target.closest && ev.target.closest('[role=tab]');
     if (tb) { const at = +tb.dataset.idx; let n = at; const fwd = isEn() ? 'ArrowRight' : 'ArrowLeft', back = isEn() ? 'ArrowLeft' : 'ArrowRight'; if (ev.key === 'Home') n = 0; else if (ev.key === 'End') n = 3; else if (ev.key === fwd) n = (at + 1) % 4; else if (ev.key === back) n = (at + 3) % 4; else return; ev.preventDefault(); return setTab(tabs[n].id); }
+    if (S.guide.open) {
+      if (ev.key === 'Escape') { S.guide.open = false; S.guide.code = ''; render('guidefab'); const f = document.getElementById('guidefab'); if (f) f.focus(); return; }
+      if (ev.key === 'Tab') {
+        const els = document.querySelectorAll('#guidesheet button,#guidesheet [href],#guidesheet input');
+        if (!els.length) return;
+        const a = els[0], z = els[els.length - 1];
+        if (ev.shiftKey && document.activeElement === a) { ev.preventDefault(); z.focus(); }
+        else if (!ev.shiftKey && document.activeElement === z) { ev.preventDefault(); a.focus(); }
+        return;
+      }
+    }
     if (S.drawer) {
       if (ev.key === 'Escape') { S.drawer = false; render(); const m = document.getElementById('menubtn'); if (m) m.focus(); return; }
       if (ev.key === 'Tab') { const els = document.querySelectorAll('#drawer button,#drawer [href],#drawer input'); if (!els.length) return; const a = els[0], z = els[els.length - 1]; if (ev.shiftKey && document.activeElement === a) { ev.preventDefault(); z.focus(); } else if (!ev.shiftKey && document.activeElement === z) { ev.preventDefault(); a.focus(); } }
@@ -1424,6 +1716,12 @@
     window.addEventListener('hashchange', () => { applyLink(location.hash, false).catch(() => { S.live = L('تعذّر تحميل بيانات هذه المنطقة.', 'Could not load this area\'s data.'); announce(); }); });
   }
   applyLink(location.hash, true).then(start, () => {
-    root.innerHTML = '<div class="app-shell"><main class="content-page"><h1>' + L('تعذّر تحميل البيانات', 'Could not load the data') + '</h1><p>' + L('لم نتمكن من تحميل ملف بيانات المنطقة. تأكد أن مجلد data بجانب ملف index.html.', 'We could not load the area data file. Check that the data folder sits next to index.html.') + '</p></main></div>';
+    // render() is what normally sets the direction of the page, and this path runs before it ever could. Without
+    // this line an English message is laid out right to left and every full stop lands at the wrong end.
+    document.documentElement.lang = S.lang; document.documentElement.dir = isEn() ? 'ltr' : 'rtl';
+    root.innerHTML = '<div class="app-shell"><main class="content-page" dir="' + (isEn() ? 'ltr' : 'rtl') + '"><h1>' + L('تعذّر تحميل البيانات', 'Could not load the data') + '</h1>' +
+      '<p>' + L('حاولنا ثلاث مرات ولم تصل بيانات المنطقة. قد تكون الشبكة ضعيفة الآن.', 'We tried three times and the area data did not arrive. The connection may be weak right now.') + '</p>' +
+      '<p><button class="primary" data-act="retry-boot">' + L('حاول مرة أخرى', 'Try again') + '</button></p>' +
+      '<p class="note">' + L('إن تكرر الأمر: تأكد أن مجلد data بجانب ملف index.html.', 'If it keeps happening: check that the data folder sits next to index.html.') + '</p></main></div>';
   });
 })();
