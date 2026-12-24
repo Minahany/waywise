@@ -281,7 +281,7 @@
     zoom: 1, pan: { x: 0, y: 0 }, calculating: false, errCode: '', result: null, live: '', speaking: false, voiceWait: false, voiceCode: '', speechIndex: 0, speechTotal: 0,
     contribStreet: '', answers: {}, contribCode: '', contribDelta: null, recording: false, recorded: 0, recId: '', recReady: false, recDurable: null,
     contributions: loadInit.list, contribWarn: loadInit.bad, contribSaved: true,
-    guide: { log: [], code: '', mic: false, rev: -1, open: false }, switching: false
+    guide: { log: [], code: '', mic: false, rev: -1, open: false, mode: store.get('ww-guide-mode') === 'model' ? 'model' : 'local' }, switching: false
   };
   function saveContribs() {
     const r = store.set('ww-contributions', JSON.stringify(S.contributions));
@@ -894,14 +894,24 @@
         (mic ? '<button type="button" class="guide-mic" data-act="guide-mic" aria-pressed="' + S.guide.mic + '" aria-label="' + L('اسأل بصوتك', 'Ask by voice') + '">' + icon(S.guide.mic ? 'stop' : 'mic') + '</button>' : '') +
         '<button type="submit" class="primary">' + L('اسأل', 'Ask') + '</button></form>'
       : '';
+    const modeUI = hasRoute
+      ? '<div class="guide-mode" role="group" aria-label="' + L('كيف يُكتب الرد', 'How the answer is written') + '">' +
+        '<button type="button" data-act="guide-mode" data-mode="local" aria-pressed="' + (S.guide.mode === 'local') + '">' + L('على جهازك فقط', 'On this device only') + '</button>' +
+        '<button type="button" data-act="guide-mode" data-mode="model" aria-pressed="' + (S.guide.mode === 'model') + '">' + L('بصياغة نموذج لغوي', 'Worded by a language model') + '</button>' +
+        '<p class="guide-mode-note">' + (S.guide.mode === 'local'
+          ? L('لا يخرج شيء من هذه الصفحة. الرد هو المحسوب من بيانات الطريق: أقصر وأبسط.', 'Nothing leaves this page. The answer is the one computed from the route data: shorter and plainer.')
+          : L('يُرسل سؤالك وبيانات هذا الطريق إلى نموذج لغوي يصوغ الرد. لا يُرسل حساب ولا اسم ولا موقع جهاز.', 'Your question and this route\'s data go to a language model that words the reply. No account, name or device location is sent.')) + '</p></div>'
+      : '';
     return '<button type="button" class="guide-fab" id="guidefab" data-act="guide-open" aria-label="' + L('افتح مساعد الطريق', 'Open the route guide') + '" aria-expanded="' + open + '" aria-controls="guidesheet">' + icon('sparkP') + '</button>' +
       (open
         ? '<div class="guide-sheet' + (hasRoute ? '' : ' compact') + '" id="guidesheet" role="dialog" aria-modal="true" aria-labelledby="guide-title">' +
           '<div class="guide-sheet-head"><h2 id="guide-title">' + L('مساعد الطريق', 'Route guide') + '</h2>' +
           '<button type="button" class="guide-close" data-act="guide-close" aria-label="' + L('إغلاق', 'Close') + '">' + icon('close') + '</button></div>' +
-          '<div class="guide-chat" role="log" aria-live="polite">' + chat + '</div>' + chips + form +
+          '<div class="guide-chat" role="log" aria-live="polite">' + chat + '</div>' + modeUI + chips + form +
           '<p class="guide-privacy">' + (hasRoute
-            ? L('سؤالك وبيانات هذا الطريق تُرسل إلى نموذج لغوي يصوغ الرد. لا يُرسل حساب ولا اسم ولا موقع جهاز.', 'Your question and this route\'s data go to a language model that words the reply. No account, name or device location is sent.')
+            ? (S.guide.mode === 'local'
+              ? L('الوضع الحالي: الإجابة على جهازك، ولا يخرج شيء من الصفحة.', 'Current mode: answered on this device, nothing leaves the page.')
+              : L('الوضع الحالي: الإجابة بصياغة نموذج لغوي، ويُرسل سؤالك وبيانات الطريق فقط.', 'Current mode: worded by a language model; your question and the route data are sent, and nothing else.'))
             : L('لا شيء يُرسل قبل اختيار طريق.', 'Nothing is sent before a route is chosen.')) + '</p>' +
           (S.guide.code ? '<p class="note" role="status">' + esc(S.guide.code) + '</p>' : '') +
           '</div>'
@@ -931,6 +941,14 @@
     if (det.intent !== 'fallback' && mode !== 'more') {
       S.guide.log.push({ q, a: det.text, src: 'data' });
       S.live = det.text;
+      return render('gq');
+    }
+    // on-device mode: the answer is the computed one, and nothing is fetched. A question the templates cannot answer
+    // is refused in the same words, and "explain more" gives the computed briefing.
+    if (S.guide.mode === 'local') {
+      const text = mode === 'more' ? G.briefing(f, lang) : (det.intent === 'fallback' ? refuseOutOfScope() : det.text);
+      S.guide.log.push({ q, a: text, src: mode === 'more' ? 'data' : (det.intent === 'fallback' ? 'refusal' : 'data') });
+      S.live = text;
       return render('gq');
     }
     const idx = S.guide.log.push({ q, a: '', src: 'pending' }) - 1;
@@ -1550,6 +1568,7 @@
     else if (a === 'retry-boot') { location.reload(); }
     else if (a === 'guide-close') { S.guide.open = false; S.guide.code = ''; render('guidefab'); }
     else if (a === 'guide-ask') askGuide(t.dataset.q);
+    else if (a === 'guide-mode') { S.guide.mode = t.dataset.mode === 'model' ? 'model' : 'local'; store.set('ww-guide-mode', S.guide.mode); S.live = S.guide.mode === 'local' ? L('الإجابة على جهازك، ولا يخرج شيء من الصفحة.', 'Answered on this device; nothing leaves the page.') : L('الإجابة بصياغة نموذج لغوي.', 'Answers are worded by a language model.'); render(); }
     else if (a === 'guide-more') askGuide(L('اشرح لي أكثر عن هذا الطريق', 'Explain more about this route'), 'more');
     else if (a === 'guide-speak') guideSpeak(+t.dataset.idx);
     else if (a === 'guide-mic') guideMic();
