@@ -39,7 +39,7 @@ button,input[type=button],input[type=reset],input[type=submit]{appearance:button
 [hidden]:not([hidden=until-found]){display:none!important}
 ::selection{background:var(--brand);color:var(--white)}
 /* the project's own base rules, which the old build carried inside its framework layer */
-html{scroll-behavior:smooth;-webkit-font-smoothing:antialiased;font-size:18px}body{background:var(--bg);color:var(--text);min-width:320px;font-family:IBM Plex Sans Arabic,sans-serif;line-height:1.8}button,select,input{font:inherit}button{cursor:pointer}button:disabled{cursor:wait;opacity:.65}h1,h2,h3,strong{font-weight:700;line-height:1.35}h1{letter-spacing:-.04em;font-size:clamp(2rem,5vw,3.6rem)}h2{font-size:1.45rem}:focus-visible{outline:3px solid var(--medium);outline-offset:3px}
+html{scroll-behavior:smooth;-webkit-font-smoothing:antialiased;font-size:18px}body{background:var(--bg);color:var(--text);min-width:0;font-family:IBM Plex Sans Arabic,sans-serif;line-height:1.8}button,select,input{font:inherit}button{cursor:pointer}button:disabled{cursor:wait;opacity:.65}h1,h2,h3,strong{font-weight:700;line-height:1.35}h1{letter-spacing:-.04em;font-size:clamp(2rem,5vw,3.6rem)}h2{font-size:1.45rem}:focus-visible{outline:3px solid var(--medium);outline-offset:3px}
 :root,[data-theme=day]{--brand:#12233f;--bg:#fff;--surface:#f1f4f9;--text:#0b1220;--silver:#5f6a78;--safe:#1b6e3a;--medium:#8a5300;--danger:#b3261e;--unknown:#5a6570;--line:#d8dfe9;--white:#fff;--shadow:0 18px 55px #12233f1a}[data-theme=night]{--brand:#2b4a7e;--bg:#070d17;--surface:#0e1725;--text:#e8ecf3;--silver:#a9b4c4;--safe:#34d399;--medium:#fbbf24;--danger:#f87171;--unknown:#94a3b8;--line:#243247;--white:#fff;--shadow:0 18px 60px #00000047}[data-theme=contrast]{--brand:#ffd400;--bg:#000;--surface:#111;--text:#fff;--silver:#fff;--safe:#00e676;--medium:#ffd400;--danger:#ff5252;--unknown:silver;--line:#fff;--white:#000;--shadow:none}@media(prefers-color-scheme:dark){:root:not([data-theme]){--brand:#2b4a7e;--bg:#070d17;--surface:#0e1725;--text:#e8ecf3;--silver:#a9b4c4;--safe:#34d399;--medium:#fbbf24;--danger:#f87171;--unknown:#94a3b8}}@media(prefers-contrast:more){:root:not([data-theme]){--brand:#ffd400;--bg:#000;--surface:#111;--text:#fff}}.app-shell{background:var(--bg);min-height:100vh;overflow:hidden}.skip-link{z-index:100;background:var(--brand);color:var(--white);border-radius:.5rem;padding:.6rem 1rem;position:fixed;top:.5rem;right:.75rem;transform:translateY(-150%)}.skip-link:focus{transform:none}.topbar{border-bottom:1px solid var(--line);background:var(--bg);align-items:center;gap:2rem;height:5rem;padding:0 clamp(1rem,4vw,4rem);display:flex}@supports (color:color-mix(in lab,red,red)){.topbar{background:color-mix(in srgb,var(--bg) 94%,transparent)}}.topbar{-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);z-index:30;position:relative}.logo-link{flex:none;width:10.5rem;display:flex}.logo-link img{width:100%;height:auto;display:block}.desktop-nav{margin-inline:auto}.nav-tabs{align-items:center;gap:.25rem;display:flex}.nav-tabs button{min-height:48px;color:var(--silver);border-radius:.7rem;padding:.5rem 1rem;font-weight:500;position:relative}.nav-tabs button[aria-selected=true]{color:var(--text);background:var(--surface)}.nav-tabs .tab-dot{display:none}.desktop-actions{align-items:center;gap:.5rem;display:flex}.icon,.icon-button .icon{flex:none;width:1.35rem;height:1.35rem}.icon-button,.menu-button{border:1px solid var(--line);width:48px;height:48px;color:var(--text);border-radius:50%;place-items:center;display:grid}.listen-mini,.contrast-button{border:1px solid var(--line);border-radius:2rem;align-items:center;gap:.45rem;min-height:48px;padding:.4rem .8rem;font-size:.89rem;display:flex}.contrast-button span,.contrast-dot{background:linear-gradient(90deg,var(--text) 50%,var(--bg) 50%);border:1px solid var(--text);border-radius:50%;width:1rem;height:1rem}.menu-button,.bottom-tabs{display:none}main{min-height:70vh}.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;border:0}
 .live-region{clip-path:inset(50%);width:1px;height:1px;position:absolute;overflow:hidden}.hero{background:radial-gradient(circle at 80% 20%,var(--brand),transparent 30%);justify-content:space-between;align-items:end;gap:2rem;max-width:1500px;margin:auto;padding:clamp(2rem,5vw,4.5rem) clamp(1rem,5vw,5rem) 2.3rem;display:flex}@supports (color:color-mix(in lab,red,red)){.hero{background:radial-gradient(circle at 80% 20%,color-mix(in srgb,var(--brand) 7%,transparent),transparent 30%)}}.hero>div:first-child{max-width:48rem}.eyebrow{color:var(--safe);letter-spacing:.02em;margin-bottom:.45rem;font-size:.89rem;font-weight:700}.lead{color:var(--silver);max-width:44rem;margin-top:.6rem;font-size:1.1rem}
 /* the one-line lead belongs to the phone layout; the media queries below turn it on there */
@@ -899,6 +899,7 @@ audio{direction:ltr;unicode-bidi:isolate}
 .guide-sheet .note{margin:0;font-size:.75rem;line-height:1.5;color:var(--silver)}
 .guide-sheet .guide-privacy{margin:0;font-size:.72rem;line-height:1.5;color:var(--silver)}
 .guide-sheet .guide-voice{margin:0;font-size:.78rem;line-height:1.55;color:var(--danger);border:1px solid var(--danger);border-radius:.7rem;padding:.5rem .65rem}
+.guide-sheet .guide-voice.info{color:var(--text);border-color:var(--medium);background:color-mix(in srgb, var(--medium) 10%, var(--bg))}
 .guide-mode{flex:0 0 auto;display:flex;flex-wrap:wrap;gap:.4rem;align-items:stretch}
 .guide-mode button{flex:1 1 8rem;min-height:44px;padding:.45rem .7rem;border:1px solid var(--line);border-radius:.7rem;background:var(--bg);color:var(--text);font-size:.8rem;line-height:1.35;font-weight:600}
 .guide-mode button[aria-pressed="true"]{border-color:var(--brand);background:var(--brand);color:#fff}
@@ -917,3 +918,31 @@ audio{direction:ltr;unicode-bidi:isolate}
 
 /* the language switch rebuilds the page; this says so the moment it is pressed */
 .switch-badge{position:fixed;inset-inline:0;top:0;z-index:80;background:var(--brand);color:#fff;text-align:center;padding:.55rem 1rem;font-size:.85rem;font-weight:700}
+
+/* A 360px phone at 200% browser zoom lays out at 180 CSS px. Below the reflow width everything stacks, the two
+   comparison cards become one, and the paddings shrink, so nothing has to be scrolled sideways to be read. */
+@media(max-width:300px){
+  .planner,.map-card,.fields-pair,.fields-pair label,.fields-pair select,.area-picker,.presets-compact,.card{min-width:0;max-width:100%}
+  .area-picker{flex-wrap:wrap}
+  .presets-compact{flex-wrap:wrap}
+  .swap{transform:none;width:44px;height:44px;justify-self:start}
+  .steps li{grid-template-columns:2rem 1fr;padding:.7rem}
+  .section-title{gap:.6rem}
+  .topbar{padding:0 .5rem;gap:.35rem}
+  .logo-link{width:6rem}
+  .hero{padding:1rem .6rem 1rem}
+  .map-layout{padding:0 .5rem;gap:.8rem}
+  .planner{padding:.7rem}
+  .content-page{padding:1.2rem .6rem 5rem}
+  .compare,.about-grid,.thirds,.route-grid,.persona-grid,.fields-pair,.stats{grid-template-columns:1fr}
+  .problem{grid-template-columns:1fr;padding:1rem}
+  .guide-sheet{padding:.6rem .6rem .8rem;border-radius:.8rem}
+  .guide-mode button{flex:1 1 100%}
+  .guide-chips button,.guide-form input,.guide-form .primary,.guide-form .guide-mic{font-size:.8rem}
+  .chat-msg{max-width:96%}
+  .bottom-tabs{height:3.6rem}
+  .bottom-tabs button{font-size:.6rem;padding:0 .1rem}
+  .lang-button{font-size:.68rem;padding:0 .5rem;min-height:40px}
+  .topbar .icon-button{width:40px;height:40px}
+  .foot-grid{grid-template-columns:1fr}
+}

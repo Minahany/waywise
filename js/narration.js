@@ -66,6 +66,16 @@
     const score = v => (v.localService ? 4 : 0) + (String(v.lang).toLowerCase().replace(/_/g, '-') === want ? 2 : 0) + (v.default ? 1 : 0);
     return same.slice().sort((a, b) => score(b) - score(a))[0];
   }
+  // when the device has no voice for this language, the answer is still read, in whatever voice it does have, and
+  // the caller is told which one so it can say so on screen. Silence is the worse failure for a blind user.
+  function pickAny(l) {
+    const all = voices();
+    if (!all.length) return null;
+    const same = voices(l);
+    if (same.length) return same[0];
+    const local = all.filter(v => v.localService);
+    return (local.length ? local : all)[0];
+  }
   const say = (type, extra) => { if (notify) { try { notify(Object.assign({ type, index: at, total: lines.length }, extra || {})); } catch (e) {} } };
   const clearTimers = () => { if (watchdog) { clearInterval(watchdog); watchdog = null; } if (startTimer) { clearTimeout(startTimer); startTimer = null; } };
 
@@ -75,7 +85,7 @@
     if (mine !== token) return;
     at++;
     if (at >= queue.length) { stopTimers(); return finish('end'); }
-    const v = pick(lang);
+    const v = pick(lang) || pickAny(lang);
     let u;
     try {
       u = new SpeechSynthesisUtterance(queue[at].t);
@@ -84,8 +94,9 @@
     // and the browser picks its own voice for it. Later steps pick again, when the list has arrived.
     u.lang = (v && v.lang) || (lang === 'ar' ? 'ar-EG' : 'en-US');
     if (v) u.voice = v;
+    const otherVoice = v && base(v.lang) !== base(lang) ? v.lang : null;
     u.rate = 0.98; u.pitch = 1; u.volume = 1;
-    u.onstart = () => { if (mine !== token) return; began = true; if (startTimer) { clearTimeout(startTimer); startTimer = null; } say('step', { index: queue[at].line, total: lines.length }); };
+    u.onstart = () => { if (mine !== token) return; began = true; if (startTimer) { clearTimeout(startTimer); startTimer = null; } say('step', { index: queue[at].line, total: lines.length, voiceLang: v ? v.lang : null, otherVoice }); };
     u.onend = () => { if (mine !== token) return; next(mine); };
     u.onerror = ev => {
       if (mine !== token) return;
@@ -149,6 +160,7 @@
     hasVoice: l => voices(l).length > 0,
     // what the page needs to explain itself when it cannot speak
     available: () => supported && voices().length > 0,
+    anyVoice: () => { const v = pickAny(); return v ? { lang: v.lang, name: v.name } : null; },
     refresh,
     speaking: () => at >= 0
   };

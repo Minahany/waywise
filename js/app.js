@@ -343,6 +343,7 @@
   // Every message the interface shows is stored as a code and turned into words at render time, so switching
   // the language never leaves an English sentence on the Arabic page (or the other way round).
   const MSG = {
+    otherVoice: lang => L('لا يوجد صوت لهذه اللغة على الجهاز، فسيُقرأ الرد بالصوت المتاح (' + lang + '). قد لا يكون واضحًا. ثبّت صوتًا للغة الصفحة من الإعدادات ← إمكانية الوصول ← تحويل النص إلى كلام.', 'This device has no voice for this language, so the answer is read in the only voice it has (' + lang + '). It may not sound right. Install a voice for this language in Settings → Accessibility → Text-to-speech.'),
     noStart: () => L('اختر نقطة البداية أولًا.', 'Choose a start point first.'),
     noEnd: () => L('اختر نقطة النهاية أولًا.', 'Choose an end point first.'),
     badLink: () => L('لم نتعرّف على جزء من هذا الرابط، فتجاهلناه.', 'Part of this link was not recognised, so it was ignored.'),
@@ -909,7 +910,7 @@
           '<div class="guide-sheet-head"><h2 id="guide-title">' + L('مساعد الطريق', 'Route guide') + '</h2>' +
           '<button type="button" class="guide-close" data-act="guide-close" aria-label="' + L('إغلاق', 'Close') + '">' + icon('close') + '</button></div>' +
           '<div class="guide-chat" role="log" aria-live="polite">' + chat + '</div>' +
-          (S.voiceCode ? '<p class="guide-voice" role="status">' + esc(S.voiceCode === 'noTTS' ? MSG.noTTS() : (S.voiceCode === 'noVoice' ? MSG.noVoice() : MSG.noStart())) + '</p>' : '') + modeUI + chips + form +
+          (S.voiceCode ? '<p class="guide-voice' + (S.voiceCode === 'otherVoice' ? ' info' : '') + '" role="status">' + esc(S.voiceCode === 'noTTS' ? MSG.noTTS() : S.voiceCode === 'noVoice' ? MSG.noVoice() : S.voiceCode === 'otherVoice' ? MSG.otherVoice(S.voiceOther || '') : MSG.noStart()) + '</p>' : '') + modeUI + chips + form +
           '<p class="guide-privacy">' + (hasRoute
             ? (S.guide.mode === 'local'
               ? L('الوضع: على هذا الجهاز.', 'Mode: on this device.')
@@ -973,11 +974,18 @@
     // no voice list yet is not a reason to refuse: Android fills it late, and the engine may still speak. The tap
     // stays synchronous, and if nothing has started shortly after it, the panel says what is wrong.
     nar.refresh && nar.refresh();
-    // a device with voices but none for this language must not read Arabic in an English voice: it says so instead.
-    // Only an empty list is given the benefit of the doubt, because Android publishes its list late.
+    // silence is the worst outcome for a blind user: with no voice for this language but some other voice on the
+    // device, the answer is still read, and the panel says which voice and that it is not the page language. Only a
+    // device with no voices at all gets the "nothing to speak with" message.
     const list = nar.voices();
-    if (list.length && !nar.hasVoice(S.lang)) return guideVoiceFail('noVoice');
-    S.speaking = true; S.speakingGuide = true; S.speechIndex = 0; S.speechTotal = 1; S.voiceCode = ''; S.voiceWait = true;
+    if (!list.length) { /* Android publishes its list late: ask the engine anyway and watch for a start */ }
+    else if (!nar.hasVoice(S.lang)) {
+      const any = nar.anyVoice();
+      if (!any) return guideVoiceFail('noVoice');
+      S.voiceCode = 'otherVoice';
+      S.voiceOther = any.lang;
+    } else { S.voiceCode = ''; S.voiceOther = ''; }
+    S.speaking = true; S.speakingGuide = true; S.speechIndex = 0; S.speechTotal = 1; S.voiceWait = true;
     render();
     const mine = nar.speak([e.a], S.lang, st => {
       if (token !== speechToken) return;
