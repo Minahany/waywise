@@ -823,7 +823,7 @@
         '<input id="gq" type="text" autocomplete="off" placeholder="' + L('اكتب سؤالك… مثال: هل ينفع لكرسي متحرك؟', 'Ask anything… for example: does this work for a wheelchair?') + '">' +
         (mic ? '<button type="button" class="guide-mic" data-act="guide-mic" aria-pressed="' + S.guide.mic + '" aria-label="' + L('اسأل بصوتك', 'Ask by voice') + '">' + icon(S.guide.mic ? 'stop' : 'sound') + '</button>' : '') +
         '<button type="submit" class="primary">' + L('اسأل', 'Ask') + '</button></form>' +
-      '<div class="guide-actions"><button type="button" class="text-button" data-act="guide-more">' + icon('route') + L('اشرح لي أكثر', 'Explain more') + '</button></div>' +
+      '<div class="guide-actions"><button type="button" class="text-button" data-act="guide-more">' + L('اشرح لي أكثر', 'Explain more') + '</button></div>' +
       (S.guide.code ? '<p class="note" role="status">' + esc(S.guide.code) + '</p>' : '') +
       (S.guide.log.length
         ? '<div class="guide-log" role="log" aria-live="polite">' + S.guide.log.map((_, i) => guideEntry(i)).join('') + '</div>'
