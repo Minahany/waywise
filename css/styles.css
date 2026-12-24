@@ -898,6 +898,7 @@ audio{direction:ltr;unicode-bidi:isolate}
 .guide-sheet .guide-mic{flex:0 0 auto;width:44px;height:44px;border-radius:.8rem;border:1px solid var(--line);background:var(--bg);color:var(--text);display:inline-flex;align-items:center;justify-content:center}
 .guide-sheet .note{margin:0;font-size:.75rem;line-height:1.5;color:var(--silver)}
 .guide-sheet .guide-privacy{margin:0;font-size:.72rem;line-height:1.5;color:var(--silver)}
+.guide-sheet .guide-voice{margin:0;font-size:.78rem;line-height:1.55;color:var(--danger);border:1px solid var(--danger);border-radius:.7rem;padding:.5rem .65rem}
 .guide-mode{flex:0 0 auto;display:flex;flex-wrap:wrap;gap:.4rem;align-items:stretch}
 .guide-mode button{flex:1 1 8rem;min-height:44px;padding:.45rem .7rem;border:1px solid var(--line);border-radius:.7rem;background:var(--bg);color:var(--text);font-size:.8rem;line-height:1.35;font-weight:600}
 .guide-mode button[aria-pressed="true"]{border-color:var(--brand);background:var(--brand);color:#fff}
