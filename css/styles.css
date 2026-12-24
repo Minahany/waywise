@@ -946,3 +946,8 @@ audio{direction:ltr;unicode-bidi:isolate}
   .topbar .icon-button{width:40px;height:40px}
   .foot-grid{grid-template-columns:1fr}
 }
+
+/* A 360px phone at 200% zoom lays out at 180 CSS px. These last rules keep the header, the language switch and
+   the bottom tabs inside that width instead of squeezing the labels: one language at a time in the switch, a
+   smaller logo, and tab labels that still fit their four columns. */
+@media(max-width:300px){.logo-link{width:4.2rem}.lang-button{gap:0}.lang-button .lg-opt:not(.on){display:none}.bottom-tabs button{font-size:.5rem;letter-spacing:0;padding:0 .05rem}}
