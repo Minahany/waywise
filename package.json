@@ -1,0 +1,23 @@
+{
+  "name": "waywise",
+  "version": "1.0.0",
+  "description": "**For a judge, in one paragraph.** Waywise is a walking route map that picks the way by what a person needs (no stairs, lit streets, tactile paving, a child in tow), in Arabic and English, from OpenStreetMap data. It is for people who cannot take the fastest route for granted. Two demo pairs worth opening, from the Examples row on the map panel: \"Berkeley · wheelchair\" and \"Riyadh · night\". The sentence to read is the one under the two route cards, which says what the chosen route gained over the fastest, computed from the difference between them. Then open **عن المشروع / About** and read the evidence section: 300 random trips, measured by `evidence/measure.js` on the data the site ships, including the one claim we set a bar for and missed. The interface switches between Arabic and English with the two-label pill at the top of every page, العربية | English, where the highlighted label is the language you are reading.",
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Minahany/waywise.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "bugs": {
+    "url": "https://github.com/Minahany/waywise/issues"
+  },
+  "homepage": "https://github.com/Minahany/waywise#readme",
+  "dependencies": {
+    "jsdom": "^31.3.0"
+  }
+}
