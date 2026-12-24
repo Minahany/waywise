@@ -82,7 +82,18 @@ export default {
     if (request.method === 'OPTIONS') return new Response(null, { status: 204, headers: h });
     if (request.method === 'GET') return json({ ok: true, service: 'waywise-ai', model: MODEL }, 200, h);
     if (request.method !== 'POST') return json({ error: 'method' }, 405, h);
-    if (origin && !ALLOWED_ORIGINS.includes(origin)) return json({ error: 'origin' }, 403, h);
+    // A browser always sends Origin on this POST. Anything without one is not the page: curl, a script, another
+    // service. That was the hole: `origin && ...` let every request with no Origin through.
+    if (!origin || !ALLOWED_ORIGINS.includes(origin)) return json({ error: 'origin' }, 403, h);
+    // Best-effort per-IP limit on the free plan: 20 questions a minute, counted in the edge cache, so one caller
+    // cannot spend the whole Workers AI allowance. It is a speed bump, not a billing guarantee.
+    const ip = request.headers.get('CF-Connecting-IP') || 'unknown';
+    const minute = Math.floor(Date.now() / 60000);
+    const limitKey = new Request('https://waywise-ai.internal/limit/' + minute + '/' + encodeURIComponent(ip));
+    let used = 0;
+    try { const hit = await caches.default.match(limitKey); used = hit ? parseInt(await hit.text(), 10) || 0 : 0; } catch (e) { used = 0; }
+    if (used >= 20) return json({ error: 'rate' }, 429, h);
+    try { await caches.default.put(limitKey, new Response(String(used + 1), { headers: { 'Cache-Control': 'max-age=120' } })); } catch (e) {}
 
     const text = await request.text();
     if (text.length > MAX_BODY) return json({ error: 'too_large' }, 413, h);
@@ -97,8 +108,9 @@ export default {
     if (!env || !env.AI) return json({ error: 'no_ai_binding' }, 503, h);
 
     try {
-      const ask = new URL(request.url).searchParams.get('model');
-      const model = ask && MODELS.indexOf(ask) >= 0 ? ask : MODEL;
+      // the model is fixed here on purpose: a ?model= switch let any caller choose among five models on the
+      // owner's account. MODELS stays as a list for development comparisons, never as a request parameter.
+      const model = MODEL;
       const out = await env.AI.run(model, {
         messages: messages(q, facts, lang, mode),
         max_tokens: 320,
