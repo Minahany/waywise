@@ -350,7 +350,8 @@
     samePoint: () => L('البداية والنهاية هي نفس المكان. اختر نقطتين مختلفتين.', 'The start and the end are the same place. Choose two different points.'),
     noRoute: () => L('لم نجد طريقًا يناسب «' + PP(S.persona, 'name') + '» بين هاتين النقطتين في بيانات هذه المنطقة. قد يكون السبب أن كل طريق ممكن يمر بسلالم أو بمقاطع لا تناسب هذا الاحتياج. جرّب احتياجًا آخر أو نقطتين مختلفتين.', 'We found no route that suits "' + PP(S.persona, 'name') + '" between these two points in this area\'s data. Every possible path may include stairs, or segments that do not suit you. Try another need, or two different points.'),
     noTTS: () => L('جهازك لا يدعم القراءة بصوت عالٍ. يمكنك قراءة الخطوات نصًا.', 'Your device cannot read aloud. You can read the steps as text.'),
-    noVoice: () => L('لا يتوفر صوت عربي على جهازك، فلن نقرأ الخطوات بصوت لغة أخرى. يمكنك قراءتها نصًا.', 'No English voice is available on your device, so we will not read the steps in another language. You can read them as text.'),
+    noVoice: () => L('لا يوجد صوت لهذه اللغة على هذا الجهاز. ثبّت صوتًا من إعدادات الجهاز ← إمكانية الوصول ← تحويل النص إلى كلام، أو اقرأ الرد نصًا.', 'This device has no voice for this language. Install one in Settings → Accessibility → Text-to-speech, or read the answer as text.'),
+    noStart: () => L('بدأ التشغيل ولم يخرج صوت. ارفع مستوى صوت الوسائط، أو ثبّت صوتًا من إعدادات الجهاز ← إمكانية الوصول ← تحويل النص إلى كلام.', 'Playback started but no sound came out. Raise the media volume, or install a voice in Settings → Accessibility → Text-to-speech.'),
     noEngine: () => L('«استمع» لا يعمل على هذا الجهاز لأنه لا يوجد فيه صوت يقرأ. الخطوات مكتوبة في القائمة أدناه، ويمكنك قراءتها بقارئ الشاشة أو بعينيك. وإن أردت أن يقرأها لك الجهاز، فاتبع ما يلي لإضافة صوت.', '"Listen" cannot play on this device because it has no voice to read the steps with. The steps are written in the list below, so you can read them with your screen reader or on the screen. To have the device read them aloud, add a voice as described here.'),
     voiceNoStart: () => L('حاولنا تشغيل الصوت لكنه لم يبدأ، فغالبًا لا يوجد صوت يعمل في جهازك. الخطوات مكتوبة في القائمة أدناه. وإن أردت أن يقرأها لك الجهاز، فاتبع ما يلي.', 'We tried to start the voice, but it did not begin, so there is probably no working voice on your device. The steps are written in the list below. To have the device read them aloud, follow the instructions here.'),
     mic: () => L('لم يُسمح بالميكروفون. يمكنك إضافة مساهمتك دون تسجيل.', 'Microphone access was not allowed. You can add your contribution without a recording.'),
@@ -907,7 +908,8 @@
         ? '<div class="guide-sheet' + (hasRoute ? '' : ' compact') + '" id="guidesheet" role="dialog" aria-modal="true" aria-labelledby="guide-title">' +
           '<div class="guide-sheet-head"><h2 id="guide-title">' + L('مساعد الطريق', 'Route guide') + '</h2>' +
           '<button type="button" class="guide-close" data-act="guide-close" aria-label="' + L('إغلاق', 'Close') + '">' + icon('close') + '</button></div>' +
-          '<div class="guide-chat" role="log" aria-live="polite">' + chat + '</div>' + modeUI + chips + form +
+          '<div class="guide-chat" role="log" aria-live="polite">' + chat + '</div>' +
+          (S.voiceCode ? '<p class="guide-voice" role="status">' + esc(S.voiceCode === 'noTTS' ? MSG.noTTS() : (S.voiceCode === 'noVoice' ? MSG.noVoice() : MSG.noStart())) + '</p>' : '') + modeUI + chips + form +
           '<p class="guide-privacy">' + (hasRoute
             ? (S.guide.mode === 'local'
               ? L('الوضع: على هذا الجهاز.', 'Mode: on this device.')
@@ -929,7 +931,7 @@
     if (!mode && /^(explain more|tell me more|more detail|more details|اشرح( لي)? أكثر|المزيد|تفاصيل أكثر)/i.test(q)) mode = 'more';
     const lang = S.lang, rev = routeRev, token = ++guideToken;
     const det = G.answer(q, f, lang);
-    S.guide.code = '';
+    S.guide.code = ''; S.voiceCode = '';
     // a question the templates can answer is answered at once, with no network: the answer is the same, and the
     // voice starts without waiting for a model that could only put it in other words
     // outside the route: a plain refusal, with no model call and no guess
@@ -965,18 +967,38 @@
   function guideSpeak(i) {
     const e = S.guide.log[i]; if (!e || !e.a) return;
     const nar = NAR();
-    if (!nar.supported) return voiceFail('noTTS');
+    if (!nar.supported) return guideVoiceFail('noTTS');
     if (S.speaking) { ++speechToken; stopSpeech(); }
-    if (nar.voices().length && !nar.hasVoice(S.lang)) { S.voiceCode = 'noVoice'; S.live = MSG.noVoice(); return render(); }
     const token = ++speechToken;
-    S.speaking = true; S.speakingGuide = true; S.speechIndex = 0; S.speechTotal = 1; S.voiceCode = '';
+    // no voice list yet is not a reason to refuse: Android fills it late, and the engine may still speak. The tap
+    // stays synchronous, and if nothing has started shortly after it, the panel says what is wrong.
+    nar.refresh && nar.refresh();
+    // a device with voices but none for this language must not read Arabic in an English voice: it says so instead.
+    // Only an empty list is given the benefit of the doubt, because Android publishes its list late.
+    const list = nar.voices();
+    if (list.length && !nar.hasVoice(S.lang)) return guideVoiceFail('noVoice');
+    S.speaking = true; S.speakingGuide = true; S.speechIndex = 0; S.speechTotal = 1; S.voiceCode = ''; S.voiceWait = true;
     render();
     const mine = nar.speak([e.a], S.lang, st => {
       if (token !== speechToken) return;
-      if (st.type === 'end') { S.speaking = false; S.speakingGuide = false; S.speechIndex = 0; S.speechTotal = 0; render(); }
-      else if (st.type === 'error') { S.speaking = false; S.speakingGuide = false; voiceFail(st.code || 'noEngine'); }
+      if (st.type === 'step' || st.type === 'start') { if (S.voiceWait) { S.voiceWait = false; render(); } return; }
+      if (st.type === 'end') { S.speaking = false; S.speakingGuide = false; S.voiceWait = false; S.speechIndex = 0; S.speechTotal = 0; render(); }
+      else if (st.type === 'error') { S.speaking = false; S.speakingGuide = false; S.voiceWait = false; guideVoiceFail(st.code || 'noEngine'); }
     });
-    if (!mine) { S.speaking = false; S.speakingGuide = false; voiceFail('noEngine'); }
+    if (!mine) { S.speaking = false; S.speakingGuide = false; S.voiceWait = false; return guideVoiceFail('noEngine'); }
+    setTimeout(() => {
+      if (token !== speechToken || !S.voiceWait) return;
+      // the engine never started: name the reason the device actually has
+      S.speaking = false; S.speakingGuide = false; S.voiceWait = false;
+      guideVoiceFail(nar.hasVoice(S.lang) ? 'noStart' : 'noVoice');
+    }, 1400);
+  }
+  // the assistant keeps its own failure line, inside the panel, where the button that failed is
+  function guideVoiceFail(code) {
+    S.voiceCode = code === 'noTTS' ? 'noTTS' : (code === 'noVoice' ? 'noVoice' : 'noStart');
+    S.speaking = false; S.speakingGuide = false; S.voiceWait = false;
+    S.live = code === 'noTTS' ? MSG.noTTS() : (code === 'noVoice' ? MSG.noVoice() : MSG.noStart());
+    render();
   }
   // asking by voice, where the browser has a recogniser; the typed box is always there as the way that works
   let recog = null;
