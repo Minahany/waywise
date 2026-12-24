@@ -951,3 +951,9 @@ audio{direction:ltr;unicode-bidi:isolate}
    the bottom tabs inside that width instead of squeezing the labels: one language at a time in the switch, a
    smaller logo, and tab labels that still fit their four columns. */
 @media(max-width:300px){.logo-link{width:4.2rem}.lang-button{gap:0}.lang-button .lg-opt:not(.on){display:none}.bottom-tabs button{font-size:.5rem;letter-spacing:0;padding:0 .05rem}}
+
+/* At the same 180px width the pill must size to the one label it still shows, or the label is clipped. */
+@media(max-width:300px){.lang-button{flex:0 0 auto;gap:0;padding:0 .3rem}.lang-button .lg-opt{font-size:.62rem;padding:0 .3rem}}
+/* The sheet's log starts at the top when there are only a few messages; it already scrolls to the newest one when
+   the conversation fills it, so the auto margin that pushed short conversations down only left a hole. */
+.guide-chat > :first-child{margin-top:0}
