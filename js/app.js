@@ -820,7 +820,7 @@
         chips.map(c => '<button type="button" data-act="guide-ask" data-q="' + esc(c.q) + '">' + esc(c.q) + '</button>').join('') + '</div>' +
       '<form id="gform" class="guide-form">' +
         '<label class="sr-only" for="gq">' + L('سؤالك عن هذا الطريق', 'Your question about this route') + '</label>' +
-        '<input id="gq" type="text" autocomplete="off" placeholder="' + L('اكتب سؤالك… مثال: هل ينفع لكرسي متحرك؟', 'Ask anything… for example: does this work for a wheelchair?') + '">' +
+        '<input id="gq" type="text" autocomplete="off" placeholder="' + L('اكتب سؤالك… مثال: هل يصلح لكرسي متحرك؟', 'Ask anything… for example: does this work for a wheelchair?') + '">' +
         (mic ? '<button type="button" class="guide-mic" data-act="guide-mic" aria-pressed="' + S.guide.mic + '" aria-label="' + L('اسأل بصوتك', 'Ask by voice') + '">' + icon(S.guide.mic ? 'stop' : 'sound') + '</button>' : '') +
         '<button type="submit" class="primary">' + L('اسأل', 'Ask') + '</button></form>' +
       '<div class="guide-actions"><button type="button" class="text-button" data-act="guide-more">' + L('اشرح لي أكثر', 'Explain more') + '</button></div>' +
