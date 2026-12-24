@@ -67,7 +67,8 @@ function messages(q, facts, lang, mode) {
         lang === 'ar'
           ? '7. Arabic must read as Arabic, not as a translation: correct number agreement (سلمان، ثلاثة سلالم، خمسة مقاطع، دقيقتان)، no «حيث أن»، no bullet points, no parenthetical numbers in Latin digits.'
           : '7. English must read plainly: no bullet points, no parentheses full of numbers.',
-        '8. Every sentence must be checkable in FACTS. Do not describe anything FACTS does not contain, and do not add a claim about parts of the route that FACTS does not mention.'
+        '8. Every sentence must be checkable in FACTS. Do not describe anything FACTS does not contain, and do not add a claim about parts of the route that FACTS does not mention.',
+        '9. Stairs are known from the way itself and are counted in FACTS: never describe stairs as unknown, and never count a segment with stairs as an unknown segment.'
       ].join('\n')
     },
     { role: 'user', content: 'The person walking is ' + need + '.\n' + want + '\n\nFACTS (the only truth about this route, and the only numbers you may write):\n' + JSON.stringify(facts) + '\n\nQUESTION: ' + q }
