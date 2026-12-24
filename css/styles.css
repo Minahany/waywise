@@ -957,3 +957,7 @@ audio{direction:ltr;unicode-bidi:isolate}
 /* The sheet's log starts at the top when there are only a few messages; it already scrolls to the newest one when
    the conversation fills it, so the auto margin that pushed short conversations down only left a hole. */
 .guide-chat > :first-child{margin-top:0}
+
+/* At 180px the words do not fit the pill, so it shows the language code instead: AR or EN, taken from the page's
+   own lang attribute. The accessible name is unchanged; it already says "switch language". */
+@media(max-width:300px){.lang-button{flex:0 0 auto;min-width:0;padding:0 .15rem}.lang-button .lg-opt{font-size:0;min-width:0;padding:0 .45rem;flex:0 0 auto}.lang-button .lg-opt.on::before{content:"EN";font-size:.66rem;font-weight:700;letter-spacing:0}html[lang=ar] .lang-button .lg-opt.on::before{content:"AR"}}
