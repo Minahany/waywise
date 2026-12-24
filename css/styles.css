@@ -47,9 +47,12 @@ html{scroll-behavior:smooth;-webkit-font-smoothing:antialiased;font-size:18px}bo
 /* the two cards compare the facts that actually differ, not the time both routes share */
 .compare article{gap:.4rem;align-content:start}
 .cmp-who{color:var(--silver);font-size:.8rem;font-weight:700}
-.cmp-facts{display:grid;gap:.55rem}
+.cmp-facts{display:grid;gap:.55rem;list-style:none;margin:0;padding:0}
 .cmp-fact{display:flex;flex-wrap:wrap;align-items:baseline;gap:.15rem .4rem}
 .cmp-fact b{font-size:1.2rem;font-weight:800;line-height:1.25}
+/* the long "missing facts" line is a caveat, not a headline: it steps down so the decisive fact leads */
+.cmp-fact.wide b{font-size:.92rem;font-weight:600;line-height:1.5}
+@media(max-width:400px){.cmp-fact b{font-size:1.06rem}.cmp-fact.wide b{font-size:.9rem}}
 .cmp-fact small{flex:1 1 100%;color:var(--silver);font-size:.72rem}
 .cmp-fact em{font-style:normal;color:var(--silver);font-size:.68rem;border:1px solid var(--line);border-radius:999px;padding:.05rem .45rem}
 .cmp-meta{color:var(--silver);font-size:.8rem}
@@ -223,6 +226,7 @@ footer.site-footer{display:block;padding:2.5rem clamp(1rem,5vw,5rem) 1.2rem;back
 
 /* ---- the sentence that says what the route bought ---- */
 .compare>p.bought{color:var(--text);font-size:1.05rem;font-weight:700;line-height:1.65;text-align:start;margin-top:.2rem}
+.compare>p.bought-note{color:var(--silver);font-size:.82rem;line-height:1.6;text-align:start;margin-top:.35rem}
 @media(max-width:700px){.compare>p.bought{font-size:.98rem}}
 
 /* ---- contribute: copy a contribution ---- */
