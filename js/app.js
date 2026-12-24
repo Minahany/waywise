@@ -248,7 +248,7 @@
     'لم يُسمح بالميكروفون. يمكنك إضافة مساهمتك دون تسجيل.': 'Microphone access was not allowed. You can add your contribution without a recording.',
     'اختر نقطة البداية أولًا.': 'Choose a start point first.', 'اختر نقطة النهاية أولًا.': 'Choose an end point first.',
     'البداية والنهاية هي نفس المكان. اختر نقطتين مختلفتين.': 'The start and the end are the same place. Choose two different points.',
-    'آمن: خط أخضر متصل': 'Safe: solid green line', 'متوسط: خط أصفر متقطع': 'Medium: dashed amber line', 'خطر: خط أحمر مع علامة': 'Danger: red line with a marker', 'غير معروف: نقاط رمادية': 'Unknown: grey dots', 'سلالم': 'Stairs', 'طريقك المختار': 'Chosen for you',
+    'آمن: خط أخضر متصل': 'Safe: solid green line', 'تحذير: خط أصفر متقطع': 'Caution: dashed amber line', 'خطر: خط أحمر مع علامة': 'Danger: red line with a marker', 'غير معروف: نقاط رمادية': 'Unknown: grey dots', 'سلالم': 'Stairs', 'طريقك المختار': 'Chosen for you',
     'Waywise — الصفحة الرئيسية': 'Waywise — home'
   };
   function translateDom(node) {
@@ -280,7 +280,7 @@
     zoom: 1, pan: { x: 0, y: 0 }, calculating: false, errCode: '', result: null, live: '', speaking: false, voiceWait: false, voiceCode: '', speechIndex: 0, speechTotal: 0,
     contribStreet: '', answers: {}, contribCode: '', contribDelta: null, recording: false, recorded: 0, recId: '', recReady: false, recDurable: null,
     contributions: loadInit.list, contribWarn: loadInit.bad, contribSaved: true,
-    guide: { log: [], code: '', mic: false, rev: -1, open: false }
+    guide: { log: [], code: '', mic: false, rev: -1, open: false }, switching: false
   };
   function saveContribs() {
     const r = store.set('ww-contributions', JSON.stringify(S.contributions));
@@ -478,7 +478,7 @@
 
   // The map key sits behind a small button in the map corner, closed by default, so the map is not crowded.
   function legendUI() {
-    const items = [['safe', 'آمن: خط أخضر متصل'], ['medium', 'متوسط: خط أصفر متقطع'], ['danger', 'خطر: خط أحمر مع علامة'], ['unknown', 'غير معروف: نقاط رمادية'], ['stairs', 'سلالم'], ['route', 'طريقك المختار'], ['fast', 'الأسرع']];
+    const items = [['safe', 'آمن: خط أخضر متصل'], ['medium', 'تحذير: خط أصفر متقطع'], ['danger', 'خطر: خط أحمر مع علامة'], ['unknown', 'غير معروف: نقاط رمادية'], ['stairs', 'سلالم'], ['route', 'طريقك المختار'], ['fast', 'الأسرع']];
     return '<button type="button" class="legend-btn" data-act="legend" aria-expanded="' + S.legend + '" aria-controls="legendpanel" aria-label="' + L('مفتاح الخريطة', 'Map key') + '">' + L('؟', '?') + '</button>' +
       '<div class="legend-panel" id="legendpanel"' + (S.legend ? '' : ' hidden') + '><strong>' + L('مفتاح الألوان والأشكال', 'Colour and shape key') + '</strong><div class="lg-list">' +
       items.map(([k, t]) => '<span class="lg-item">' + swatch(k) + '<small>' + t + '</small></span>').join('') + '</div></div>';
@@ -723,6 +723,16 @@
     return head + (list ? ' (' + list + ')' : '') + L('، مقابل ' + (allF ? 'كل مقاطع الطريق الأسرع' : F(f.unknown) + ofF), ', against ' + (allF ? 'every segment of the fastest route' : F(f.unknown) + ofF));
   }
   function bought(cm, fm) {
+    const base = boughtBase(cm, fm);
+    const d0 = cm - fm, extra = [];
+    // the honest case the room found: nothing on this route is tagged for this need, so the comparison the sentence
+    // makes is about stairs alone, and the sentence has to say that instead of implying the need was weighed
+    const blind = S.result.chosen.edges.length > 0 && R && R.isUnknown && S.result.chosen.edges.every(e => R.isUnknown(e.way.tags, S.persona));
+    if (blind) extra.push(L('لا مقطع على هذا الطريق موسوم لهذا الاحتياج، فلم نستطع وزنه: الاختيار قام على ما هو موسوم فقط.', 'No segment on this route is tagged for this need, so it could not be weighed: the choice rests on what is tagged.'));
+    if (d0 > 0 && fm > 0 && cm > fm * 1.5) extra.push(L('الطريق يستغرق ' + (Math.round(cm / fm * 10) / 10) + ' أضعاف الأسرع، لأن الترتيب يقوم على احتياجك لا على السرعة.', 'This route takes ' + (Math.round(cm / fm * 10) / 10) + ' times the fastest, because the route is scored on your need, not on speed.'));
+    return extra.length ? base + ' ' + extra.join(' ') : base;
+  }
+  function boughtBase(cm, fm) {
     const c = routeStats(S.result.chosen.edges), f = routeStats(S.result.fast.edges), d = cm - fm;
     const dm = Math.round(S.result.chosen.length) - Math.round(S.result.fast.length); // the difference of the two printed distances, for when the minutes tie
     const head = d > 0 ? BY(d, 'min', 'longer') + L('، لكن ', ', but ')
@@ -880,7 +890,9 @@
           '<div class="guide-sheet-head"><h2 id="guide-title">' + L('مساعد الطريق', 'Route guide') + '</h2>' +
           '<button type="button" class="guide-close" data-act="guide-close" aria-label="' + L('إغلاق', 'Close') + '">' + icon('close') + '</button></div>' +
           '<div class="guide-chat" role="log" aria-live="polite">' + chat + '</div>' + chips + form +
-          (hasRoute ? '<p class="guide-privacy">' + L('سؤالك وبيانات هذا الطريق تُرسل إلى نموذج لغوي يصوغ الرد. لا يُرسل حساب ولا اسم ولا موقع جهاز.', 'Your question and this route\'s data go to a language model that words the reply. No account, name or device location is sent.') + '</p>' : '') +
+          '<p class="guide-privacy">' + (hasRoute
+            ? L('سؤالك وبيانات هذا الطريق تُرسل إلى نموذج لغوي يصوغ الرد. لا يُرسل حساب ولا اسم ولا موقع جهاز.', 'Your question and this route\'s data go to a language model that words the reply. No account, name or device location is sent.')
+            : L('لا شيء يُرسل قبل اختيار طريق.', 'Nothing is sent before a route is chosen.')) + '</p>' +
           (S.guide.code ? '<p class="note" role="status">' + esc(S.guide.code) + '</p>' : '') +
           '</div>'
         : '');
@@ -1200,9 +1212,9 @@
     const setPref = (k, v) => { if (store.get(k) !== v) store.set(k, v); };
     setPref('ww-theme', S.theme); setPref('ww-contrast', String(S.contrast));
     document.documentElement.lang = S.lang; document.documentElement.dir = isEn() ? 'ltr' : 'rtl';
-    { const lab = tabs.find(t => t.id === S.tab).label; document.title = 'Waywise — ' + (isEn() ? EN[lab] : lab); }
+    { const lab = tabs.find(t => t.id === S.tab).label; document.title = isEn() ? 'Waywise — ' + EN[lab] + ' · a walking map for accessibility needs' : 'Waywise — ' + lab + ' · خريطة مشي تناسب احتياجك'; }
     const page = { map: mapView, route: routeView, contribute: contributeView, about: aboutView }[S.tab]();
-    root.innerHTML = '<div class="app-shell"><a class="skip-link" href="#main">تخطَّ إلى المحتوى الرئيسي</a><header class="topbar"><a class="logo-link" href="#main" aria-label="Waywise — الصفحة الرئيسية" data-tab="map"><img src="' + logo() + '" alt="Waywise"></a><div class="desktop-nav">' + navTabs(false) + '</div><div class="desktop-actions"><button class="icon-button" aria-label="' + (S.theme === 'day' ? L('التبديل إلى الوضع الليلي', 'Switch to night mode') : L('التبديل إلى الوضع النهاري', 'Switch to day mode')) + '" aria-pressed="' + (S.theme === 'night') + '" data-act="theme">' + icon(S.theme === 'day' ? 'moon' : 'sun') + '</button>' + (S.speaking ? '<button class="listen-mini on" data-act="speak" aria-pressed="true">' + icon('stop') + ' ' + L('إيقاف الاستماع', 'Stop listening') + '</button>' : '<button class="listen-mini" data-act="speak-route">' + icon('sound') + ' ' + L('الاستماع', 'Listen') + '</button>') + '<button class="contrast-button" aria-pressed="' + S.contrast + '" data-act="contrast"><span></span>تباين عالٍ</button></div><button class="lang-button" id="langbtn" data-act="lang" lang="' + L('en', 'ar') + '"><span class="lg-opt' + (isEn() ? '' : ' on') + '" aria-hidden="true">العربية</span><span class="lg-opt' + (isEn() ? ' on' : '') + '" aria-hidden="true">English</span><span class="sr-only">' + L('تغيير اللغة إلى الإنجليزية', 'Switch to Arabic') + '</span></button><button class="menu-button" aria-label="' + L('فتح القائمة', 'Open the menu') + '" aria-expanded="' + S.drawer + '" data-act="open-drawer" id="menubtn">' + icon('menu') + '</button></header>' +
+    root.innerHTML = '<div class="app-shell">' + (S.switching ? '<div class="switch-badge" role="status">' + L('جارٍ تبديل اللغة…', 'Switching language…') + '</div>' : '') + '<a class="skip-link" href="#main">تخطَّ إلى المحتوى الرئيسي</a><header class="topbar"><a class="logo-link" href="#main" aria-label="Waywise — الصفحة الرئيسية" data-tab="map"><img src="' + logo() + '" alt="Waywise"></a><div class="desktop-nav">' + navTabs(false) + '</div><div class="desktop-actions"><button class="icon-button" aria-label="' + (S.theme === 'day' ? L('التبديل إلى الوضع الليلي', 'Switch to night mode') : L('التبديل إلى الوضع النهاري', 'Switch to day mode')) + '" aria-pressed="' + (S.theme === 'night') + '" data-act="theme">' + icon(S.theme === 'day' ? 'moon' : 'sun') + '</button>' + (S.speaking ? '<button class="listen-mini on" data-act="speak" aria-pressed="true">' + icon('stop') + ' ' + L('إيقاف الاستماع', 'Stop listening') + '</button>' : '<button class="listen-mini" data-act="speak-route">' + icon('sound') + ' ' + L('الاستماع', 'Listen') + '</button>') + '<button class="contrast-button" aria-pressed="' + S.contrast + '" data-act="contrast"><span></span>تباين عالٍ</button></div><button class="lang-button" id="langbtn" data-act="lang" lang="' + L('en', 'ar') + '"><span class="lg-opt' + (isEn() ? '' : ' on') + '" aria-hidden="true">العربية</span><span class="lg-opt' + (isEn() ? ' on' : '') + '" aria-hidden="true">English</span><span class="sr-only">' + L('تغيير اللغة إلى الإنجليزية', 'Switch to Arabic') + '</span></button><button class="menu-button" aria-label="' + L('فتح القائمة', 'Open the menu') + '" aria-expanded="' + S.drawer + '" data-act="open-drawer" id="menubtn">' + icon('menu') + '</button></header>' +
       drawerView() + '<main id="main" tabindex="-1">' + page + '</main>' + guideAssistant() + '<nav aria-label="' + L('التنقل السفلي', 'Bottom navigation') + '">' + navTabs(true) + '</nav>' + footerView() + '</div>';
     // phones and tablets: the question comes before the answer, so the area picker joins the top of the planner card
     if (window.matchMedia('(max-width:1023px)').matches) {
@@ -1503,7 +1515,17 @@
     else if (a === 'calc') calculate();
     // a mode change is instant: a view transition here only bought a stall before the colour changed
     else if (a === 'theme') { S.theme = S.theme === 'day' ? 'night' : 'day'; applyMode(); }
-    else if (a === 'lang') animate('lang', () => { if (S.speaking) stopSpeech(); S.voiceCode = ''; S.guide.log = []; S.guide.code = ''; S.lang = isEn() ? 'ar' : 'en'; store.set('ww-lang', S.lang); S.live = ''; render('langbtn'); });
+    else if (a === 'lang') {
+      // the switch rebuilds the page and the map, about 1.3s on a slow phone under throttle, so the badge has to be
+      // on screen before the work starts rather than after it finishes
+      if (S.switching) return;
+      S.switching = true; render();
+      setTimeout(() => {
+        if (S.speaking) stopSpeech();
+        S.voiceCode = ''; S.guide.log = []; S.guide.code = '';
+        S.lang = isEn() ? 'ar' : 'en'; store.set('ww-lang', S.lang); S.live = ''; S.switching = false; render('langbtn');
+      }, 80);
+    }
     else if (a === 'contrast') { S.contrast = !S.contrast; applyMode(); }
     else if (a === 'open-drawer') { S.drawer = true; render(); const d = document.getElementById('drawer'); const f = d && d.querySelector('button,[href],input'); if (f) f.focus(); }
     else if (a === 'close-drawer') { S.drawer = false; render(); const m = document.getElementById('menubtn'); if (m) m.focus(); }
@@ -1514,7 +1536,7 @@
     else if (a === 'sheet-start' || a === 'sheet-end') { if (S.selPv) { S.pairTouched = true; if (a === 'sheet-start') { S.start = S.selPv; S.pickNext = 'end'; } else { S.end = S.selPv; S.pickNext = 'start'; } dropResult(); S.selected = null; S.selPv = ''; } render(); }
     else if (a === 'add-tag') { S.contribStreet = S.selected.name; setTab('contribute'); }
     else if (a === 'speak') speak();
-    else if (a === 'guide-open') { S.guide.open = true; render('gq'); }
+    else if (a === 'guide-open') { S.guide.open = true; render('gq'); const q = document.getElementById('gq'); if (q) q.focus(); else { const c = document.querySelector('.guide-close'); if (c) c.focus(); } }
     else if (a === 'retry-boot') { location.reload(); }
     else if (a === 'guide-close') { S.guide.open = false; S.guide.code = ''; render('guidefab'); }
     else if (a === 'guide-ask') askGuide(t.dataset.q);
@@ -1538,7 +1560,7 @@
     const t = ev.target;
     if (t.id === 'start') { S.start = t.value; S.pairTouched = true; if (S.errCode === 'noStart' || S.errCode === 'noEnd') S.errCode = ''; dropResult(); render('start'); }
     else if (t.id === 'end') { S.end = t.value; S.pairTouched = true; if (S.errCode === 'noStart' || S.errCode === 'noEnd') S.errCode = ''; dropResult(); render('end'); }
-    else if (t.name === 'persona') { S.persona = t.value; const had = !!S.result, pair = S.start + '|' + S.end; personaPair(); if (had) dropResult(); if (S.start + '|' + S.end !== pair || had) autoRoute(); if (had && !S.result) S.recalc = true; render(); }
+    else if (t.name === 'persona') { S.persona = t.value; const had = !!S.result, pair = S.start + '|' + S.end; if (had) dropResult(); if (S.start + '|' + S.end !== pair || had) autoRoute(); if (had && !S.result) S.recalc = true; render(); }
     else if (t.id === 'cstreet') { S.contribStreet = t.value; render('cstreet'); }
     else if (t.id === 'presetSel' && t.value) { const [pa, pp] = t.value.split('|'); preset(pa, pp); }
     else if (t.closest && t.closest('#cform') && t.type === 'radio') { S.answers[t.name] = t.value; render(); const el = root.querySelector('input[name=' + t.name + '][value=' + t.value + ']'); if (el) el.focus(); }
@@ -1566,6 +1588,17 @@
     if (ev.key === 'Escape' && S.legend) { S.legend = false; render(); const b = root.querySelector('[data-act="legend"]'); if (b) b.focus(); return; }
     const tb = ev.target.closest && ev.target.closest('[role=tab]');
     if (tb) { const at = +tb.dataset.idx; let n = at; const fwd = isEn() ? 'ArrowRight' : 'ArrowLeft', back = isEn() ? 'ArrowLeft' : 'ArrowRight'; if (ev.key === 'Home') n = 0; else if (ev.key === 'End') n = 3; else if (ev.key === fwd) n = (at + 1) % 4; else if (ev.key === back) n = (at + 3) % 4; else return; ev.preventDefault(); return setTab(tabs[n].id); }
+    if (S.guide.open) {
+      if (ev.key === 'Escape') { S.guide.open = false; S.guide.code = ''; render('guidefab'); const f = document.getElementById('guidefab'); if (f) f.focus(); return; }
+      if (ev.key === 'Tab') {
+        const els = document.querySelectorAll('#guidesheet button,#guidesheet [href],#guidesheet input');
+        if (!els.length) return;
+        const a = els[0], z = els[els.length - 1];
+        if (ev.shiftKey && document.activeElement === a) { ev.preventDefault(); z.focus(); }
+        else if (!ev.shiftKey && document.activeElement === z) { ev.preventDefault(); a.focus(); }
+        return;
+      }
+    }
     if (S.drawer) {
       if (ev.key === 'Escape') { S.drawer = false; render(); const m = document.getElementById('menubtn'); if (m) m.focus(); return; }
       if (ev.key === 'Tab') { const els = document.querySelectorAll('#drawer button,#drawer [href],#drawer input'); if (!els.length) return; const a = els[0], z = els[els.length - 1]; if (ev.shiftKey && document.activeElement === a) { ev.preventDefault(); z.focus(); } else if (!ev.shiftKey && document.activeElement === z) { ev.preventDefault(); a.focus(); } }
