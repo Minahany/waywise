@@ -722,7 +722,7 @@
     const ofF = allF ? L(' في كل مقاطع الأسرع', ' on every segment of the fastest') : L(' من ' + F(f.uniq.length) + ' في الأسرع', ' of ' + F(f.uniq.length) + ' on the fastest');
     // plain words, the way a person would say it: this route is missing three facts, and here is how the fastest
     // route compares, without a clause that has to be read twice
-    const countWord = all ? L('كل مقاطع هذا الطريق', 'every segment of this route') : L(F(c.unknown) + of, F(c.unknown) + of);
+    const countWord = all ? L('كل مقاطعه', 'every segment') : L(F(c.unknown) + of, F(c.unknown) + of);
     const head = L('هذا الطريق ينقصه', 'This route is missing') + ' ' + (fields.length ? CNT(fields.length, 'fact') : L('بعض المعلومات', 'some facts')) + ' ' + L('في', 'on') + ' ' + countWord;
     const tail = allF ? L('، والأسرع ينقصه الشيء نفسه في كل مقاطعه.', ', and the fastest route is missing the same facts on all of its segments.')
                       : L('، والأسرع ينقصه ' + F(f.unknown) + ofF + '.', ', and the fastest route is missing ' + F(f.unknown) + ofF + '.');
