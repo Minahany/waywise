@@ -53,7 +53,7 @@
     ['alternative', ['اسرع', 'بديل', 'اقصر', 'تاني', 'اخر', 'الفرق', 'بيفرق', 'يختلف', 'faster', 'fastest', 'quicker', 'quickest', 'alternative', 'other', 'instead', 'shorter', 'differ', 'different']],
     ['distance', ['مسافه', 'وقت', 'كام', 'دقيقه', 'دقايق', 'متر', 'امتار', 'بعيد', 'قريب', 'distance', 'time', 'how long', 'how far', 'metres', 'meters', 'minutes']],
     ['why', ['ليه', 'لماذا', 'ليش', 'السبب', 'سبب', 'افضل', 'احسن', 'ميزه', 'اختار', 'اخترت', 'why', 'better', 'reason', 'best', 'pick', 'picked', 'choose', 'chose', 'select', 'selected', 'criteria', 'decided']],
-    ['suitable', ['ينفع', 'مناسب', 'مناسبه', 'اقدر', 'امشي', 'استخدم', 'امن', 'امنه', 'اعتمد', 'اتكل', 'اثق', 'اضمن', 'خطر', 'مشكله', 'مشاكل', 'suitable', 'ok', 'okay', 'safe', 'can i', 'usable', 'wheelchair', 'rely', 'trust', 'depend']]
+    ['suitable', ['ينفع', 'يصلح', 'تصلح', 'نفع', 'مناسب', 'مناسبه', 'اقدر', 'امشي', 'استخدم', 'امن', 'امنه', 'اعتمد', 'اتكل', 'اثق', 'اضمن', 'خطر', 'مشكله', 'مشاكل', 'suitable', 'ok', 'okay', 'safe', 'can i', 'usable', 'wheelchair', 'rely', 'trust', 'depend']]
   ];
 
   // Arabic glues its definite article and its prepositions onto the word: السطح، بالطريق، للكرسي. Each token is
@@ -286,15 +286,15 @@
 
   // ---- the questions offered as buttons, chosen for the need that is walking ----
   const CHIPS = {
-    wheelchair: [['suitable', 'هل ينفع لكرسي متحرك؟', 'Does it work for a wheelchair?'], ['stairs', 'فيه سلالم؟', 'Any stairs?'], ['surface', 'السطح إيه؟', 'What is the surface?'], ['slope', 'الميل إيه؟', 'What about the slope?'], ['unknown', 'إيه اللي مش معروف؟', 'What is unknown?']],
-    blind: [['suitable', 'هل ينفع للمشي بالعصا؟', 'Does it work with a cane?'], ['stairs', 'فيه سلالم؟', 'Any stairs?'], ['tactile', 'فيه رصيف تحسس؟', 'Tactile paving?'], ['surface', 'السطح إيه؟', 'What is the surface?'], ['unknown', 'إيه اللي مش معروف؟', 'What is unknown?']],
-    night: [['suitable', 'هل ينفع أمشي فيه بالليل؟', 'Is it OK at night?'], ['lighting', 'الشوارع مضاءة؟', 'Is it lit?'], ['distance', 'كام المسافة والوقت؟', 'How far, how long?'], ['unknown', 'إيه اللي مش معروف؟', 'What is unknown?']],
-    child: [['suitable', 'هل ينفع مع عربية طفل؟', 'Does it work with a stroller?'], ['stairs', 'فيه سلالم؟', 'Any stairs?'], ['lighting', 'الشوارع مضاءة؟', 'Is it lit?'], ['surface', 'السطح إيه؟', 'What is the surface?']]
+    wheelchair: [['suitable', 'هل يصلح لكرسي متحرك؟', 'Does it work for a wheelchair?'], ['stairs', 'هل به سلالم؟', 'Any stairs?'], ['surface', 'ما نوع السطح؟', 'What is the surface?'], ['slope', 'ماذا عن الميل؟', 'What about the slope?'], ['unknown', 'ما المعلومات غير المعروفة؟', 'What is unknown?']],
+    blind: [['suitable', 'هل يصلح للمشي بالعصا؟', 'Does it work with a cane?'], ['stairs', 'هل به سلالم؟', 'Any stairs?'], ['tactile', 'هل به رصيف تحسس؟', 'Tactile paving?'], ['surface', 'ما نوع السطح؟', 'What is the surface?'], ['unknown', 'ما المعلومات غير المعروفة؟', 'What is unknown?']],
+    night: [['suitable', 'هل يصلح للمشي ليلًا؟', 'Is it OK at night?'], ['lighting', 'هل الشوارع مضاءة؟', 'Is it lit?'], ['distance', 'كم المسافة والوقت؟', 'How far, how long?'], ['unknown', 'ما المعلومات غير المعروفة؟', 'What is unknown?']],
+    child: [['suitable', 'هل يصلح مع عربة طفل؟', 'Does it work with a stroller?'], ['stairs', 'هل به سلالم؟', 'Any stairs?'], ['lighting', 'هل الشوارع مضاءة؟', 'Is it lit?'], ['surface', 'ما نوع السطح؟', 'What is the surface?']]
   };
   function chips(f, lang) {
     const base = CHIPS[f.persona] || CHIPS.wheelchair;
-    const extra = [['why', 'ليه اختار الطريق ده؟', 'Why this route?']];
-    const alt = f.sameAsFastest ? [] : [['alternative', 'إيه الفرق عن الأسرع؟', 'How is it different from the fastest?']];
+    const extra = [['why', 'لماذا اختير هذا الطريق؟', 'Why this route?']];
+    const alt = f.sameAsFastest ? [] : [['alternative', 'ما الفرق عن الأسرع؟', 'How is it different from the fastest?']];
     return base.concat(extra, alt).map(([intent, ar, en]) => ({ intent, q: lang === 'en' ? en : ar }));
   }
 
