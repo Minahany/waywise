@@ -910,8 +910,8 @@
           '<div class="guide-chat" role="log" aria-live="polite">' + chat + '</div>' + modeUI + chips + form +
           '<p class="guide-privacy">' + (hasRoute
             ? (S.guide.mode === 'local'
-              ? L('الوضع الحالي: الإجابة على جهازك، ولا يخرج شيء من الصفحة.', 'Current mode: answered on this device, nothing leaves the page.')
-              : L('الوضع الحالي: الإجابة بصياغة نموذج لغوي، ويُرسل سؤالك وبيانات الطريق فقط.', 'Current mode: worded by a language model; your question and the route data are sent, and nothing else.'))
+              ? L('الوضع: على هذا الجهاز.', 'Mode: on this device.')
+              : L('الوضع: نموذج لغوي.', 'Mode: language model.'))
             : L('لا شيء يُرسل قبل اختيار طريق.', 'Nothing is sent before a route is chosen.')) + '</p>' +
           (S.guide.code ? '<p class="note" role="status">' + esc(S.guide.code) + '</p>' : '') +
           '</div>'
