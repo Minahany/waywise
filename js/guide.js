@@ -45,14 +45,14 @@
   // "بلاط" does not count, and the longest matching word decides, so "غير مضاء" beats "مضاء".
   const INTENTS = [
     ['stairs', ['سلالم', 'سلم', 'درج', 'درجات', 'stairs', 'stair', 'steps']],
-    ['tactile', ['رصيف تحسس', 'تحسس', 'برايل', 'بارز', 'ملموس', 'tactile', 'braille']],
+    ['tactile', ['رصيف تحسس', 'تحسس', 'برايل', 'بارز', 'ملموس', 'بلاط', 'tactile', 'braille', 'bumpy', 'tile', 'tiles']],
     ['lighting', ['اناره', 'مضاء', 'مضاءه', 'مضيا', 'مضيء', 'منور', 'نور', 'اضاءه', 'مظلم', 'معتم', 'لمبات', 'اشوف', 'شوف', 'see', 'lit', 'lighting', 'light', 'dark', 'unlit', 'visibility']],
+    ['unknown', ['مجهول', 'مجهوله', 'مجهولين', 'معروف', 'معروفه', 'ناقص', 'ناقصه', 'معلومات', 'بيانات', 'عارف', 'عارفه', 'مفقود', 'مفقوده', 'متوفر', 'متوفره', 'unknown', 'missing', 'data', 'know', 'gap', 'gaps', 'unverified', 'incomplete']],
     ['surface', ['سطح', 'اسفلت', 'رصيف', 'مطبات', 'املس', 'ملساء', 'ناعم', 'ناعمه', 'خشن', 'خشونه', 'حفر', 'surface', 'smooth', 'pavement', 'rough']],
-    ['slope', ['ميل', 'منحدر', 'منحدرات', 'صاعد', 'هابط', 'طالع', 'نازل', 'طلع', 'نزله', 'slope', 'incline', 'steep', 'hill']],
-    ['unknown', ['مجهول', 'مجهوله', 'مجهولين', 'معروف', 'معروفه', 'ناقص', 'ناقصه', 'معلومات', 'بيانات', 'عارف', 'عارفه', 'unknown', 'missing', 'data', 'know']],
-    ['alternative', ['اسرع', 'بديل', 'اقصر', 'تاني', 'اخر', 'faster', 'fastest', 'quicker', 'alternative', 'other', 'instead', 'shorter']],
+    ['slope', ['ميل', 'منحدر', 'منحدرات', 'انحدار', 'صاعد', 'هابط', 'طالع', 'نازل', 'طلع', 'نزله', 'slope', 'incline', 'steep', 'hill', 'gradient', 'elevation']],
+    ['alternative', ['اسرع', 'بديل', 'اقصر', 'تاني', 'اخر', 'الفرق', 'بيفرق', 'يختلف', 'faster', 'fastest', 'quicker', 'quickest', 'alternative', 'other', 'instead', 'shorter', 'differ', 'different']],
     ['distance', ['مسافه', 'وقت', 'كام', 'دقيقه', 'دقايق', 'متر', 'امتار', 'بعيد', 'قريب', 'distance', 'time', 'how long', 'how far', 'metres', 'meters', 'minutes']],
-    ['why', ['ليه', 'لماذا', 'ليش', 'السبب', 'سبب', 'افضل', 'احسن', 'ميزه', 'why', 'better', 'reason', 'best']],
+    ['why', ['ليه', 'لماذا', 'ليش', 'السبب', 'سبب', 'افضل', 'احسن', 'ميزه', 'اختار', 'اخترت', 'why', 'better', 'reason', 'best', 'pick', 'picked', 'choose', 'chose', 'select', 'selected', 'criteria', 'decided']],
     ['suitable', ['ينفع', 'مناسب', 'مناسبه', 'اقدر', 'امشي', 'استخدم', 'امن', 'امنه', 'اعتمد', 'اتكل', 'اثق', 'اضمن', 'خطر', 'مشكله', 'مشاكل', 'suitable', 'ok', 'okay', 'safe', 'can i', 'usable', 'wheelchair', 'rely', 'trust', 'depend']]
   ];
 
