@@ -834,3 +834,71 @@ audio{direction:ltr;unicode-bidi:isolate}
 .steps li.reading{box-shadow:inset 0 0 0 2px var(--safe)}
 .steps li.reading>span{background:var(--safe)}
 @media(max-width:700px){.ev-table{min-width:30rem}.card.evidence,.card.wrong{padding:1.1rem}}
+
+/* ---- the route guide: the assistant at the bottom of the screen ---- */
+.guide-chips{display:flex;flex-wrap:wrap;gap:.4rem;margin-bottom:.9rem}
+.guide-chips button{border:1px solid var(--line);background:var(--surface);color:var(--text);border-radius:999px;min-height:44px;padding:.35rem .85rem;font-size:.82rem;line-height:1.5}
+.guide-chips button:hover,.guide-chips button:focus-visible{border-color:var(--brand);color:var(--text)}
+.guide-form{display:flex;flex-wrap:wrap;gap:.5rem;align-items:center}
+.guide-form input{flex:1 1 14rem;min-height:48px;min-width:0;border:1px solid var(--line);border-radius:.75rem;background:var(--bg);color:var(--text);padding:.5rem .8rem;font:inherit;font-size:.92rem}
+.guide-form input:focus-visible{outline:2px solid var(--brand);outline-offset:1px}
+.guide-form .primary{flex:0 0 auto}
+.guide-mic{flex:0 0 auto;width:48px;height:48px;display:inline-flex;align-items:center;justify-content:center;border:1px solid var(--line);border-radius:.75rem;background:var(--surface);color:var(--text)}
+.guide-mic[aria-pressed=true]{border-color:var(--danger);color:var(--danger)}
+.guide-actions{display:flex;justify-content:flex-start;margin-top:.5rem}
+.guide-actions button{display:inline-flex;align-items:center;gap:.45rem;white-space:nowrap}
+.guide-actions .icon{width:18px;height:18px;flex:0 0 auto}
+.guide-log{display:grid;gap:.7rem;margin-top:.9rem}
+@media(max-width:640px){.guide-chips button{font-size:.8rem}}
+
+/* The evidence table on About: readable on a phone instead of clipped. */
+@media(max-width:700px){
+  .ev-table{min-width:0;font-size:.78rem}
+  .ev-table caption{padding:.6rem .5rem;font-size:.74rem}
+  .ev-table th,.ev-table td{padding:.45rem .5rem;white-space:normal}
+  .ev-table thead th{font-size:.72rem}
+}
+@media(max-width:420px){
+  .ev-table{table-layout:fixed;width:100%}
+  .ev-table th,.ev-table td{font-size:.72rem;padding:.4rem .35rem;word-break:break-word}
+}
+
+/* The route guide is a small assistant at the bottom of the screen, not a card in the page. */
+.guide-fab{position:fixed;inset-inline-end:1rem;bottom:calc(4.15rem + env(safe-area-inset-bottom,0px));width:56px;height:56px;border-radius:50%;border:3px solid var(--surface);background:var(--brand);color:#fff;display:inline-flex;align-items:center;justify-content:center;box-shadow:0 10px 24px rgba(11,18,32,.28);z-index:60;cursor:pointer}
+.guide-fab .icon{width:29px;height:29px}
+.guide-fab:hover{background:var(--brand-ink)}
+.guide-fab:focus-visible{outline:3px solid var(--text);outline-offset:3px}
+.guide-sheet{position:fixed;inset-inline:0;bottom:calc(3.9rem + env(safe-area-inset-bottom,0px));height:min(88vh,760px);display:flex;flex-direction:column;gap:.75rem;background:var(--surface);border:1px solid var(--line);border-radius:1.1rem 1.1rem 0 0;box-shadow:0 -12px 32px rgba(11,18,32,.22);padding:1rem 1rem 1.15rem;z-index:61}
+.guide-sheet-head{flex:0 0 auto;display:flex;align-items:center;justify-content:space-between;gap:.75rem}
+.guide-sheet-head h2{margin:0;font-size:1.05rem;line-height:1.3}
+.guide-close{width:40px;height:40px;border-radius:.7rem;border:1px solid var(--line);background:var(--bg);color:var(--text);display:inline-flex;align-items:center;justify-content:center}
+.guide-chat{flex:1 1 auto;display:flex;flex-direction:column;gap:.6rem;overflow-y:auto;padding:.15rem 0;min-height:0;scroll-behavior:smooth}
+.chat-msg{display:flex;flex-direction:column;max-width:88%}
+.chat-msg.me{align-self:flex-end;align-items:flex-end}
+.chat-msg.ai{align-self:flex-start;align-items:flex-start}
+.chat-bubble{margin:0;padding:.6rem .8rem;border-radius:1rem;font-size:.9rem;line-height:1.55;white-space:pre-line}
+.chat-msg.me .chat-bubble{background:var(--brand);color:#fff;border-end-end-radius:.35rem}
+.chat-msg.ai .chat-bubble{background:var(--bg);color:var(--text);border:1px solid var(--line);border-end-start-radius:.35rem}
+.chat-bubble.pending{color:var(--silver)}
+.chat-src{margin:.3rem 0 0;font-size:.72rem;color:var(--silver)}
+.chat-actions{display:flex;flex-wrap:wrap;align-items:center;gap:.4rem 1rem;margin-top:.4rem}
+.chat-actions .text-button{margin-top:0;font-size:.78rem;display:inline-flex;align-items:center;gap:.35rem;min-height:32px}
+.guide-sheet .guide-chips{flex:0 0 auto;display:flex;flex-wrap:wrap;gap:.45rem;margin:0;padding:0}
+.guide-sheet .guide-chips button{flex:0 1 auto;min-height:40px;padding:.4rem .8rem;font-size:.86rem;line-height:1.35;border:1px solid var(--line);border-radius:999px;background:var(--bg);color:var(--text)}
+.guide-sheet .guide-chips button:hover,.guide-sheet .guide-chips button:focus-visible{border-color:var(--brand);color:var(--brand-ink)}
+.guide-sheet .guide-form{flex:0 0 auto;display:flex;flex-wrap:nowrap;gap:.45rem;align-items:center;margin:0}
+.guide-sheet .guide-form input{flex:1 1 auto;min-width:0;min-height:44px;padding:.45rem .75rem;font-size:.9rem;border:1px solid var(--line);border-radius:.8rem;background:var(--bg);color:var(--text)}
+.guide-sheet .guide-form .primary{flex:0 0 auto;width:auto;min-height:44px;padding:0 1rem;white-space:nowrap}
+.guide-sheet .guide-mic{flex:0 0 auto;width:44px;height:44px;border-radius:.8rem;border:1px solid var(--line);background:var(--bg);color:var(--text);display:inline-flex;align-items:center;justify-content:center}
+.guide-sheet .note{margin:0;font-size:.75rem;line-height:1.5;color:var(--silver)}
+@media(min-width:1024px){
+  .guide-fab{inset-inline-end:1.5rem;bottom:1.5rem;width:60px;height:60px}
+  .guide-sheet{inset-inline:auto 1.5rem;bottom:5.5rem;width:26rem;max-height:min(70vh,620px);border-radius:1.1rem}
+}
+
+@media(max-width:1023px){ main{padding-bottom:9rem} }
+/* the conversation sits at the bottom of the panel, so the newest message is next to the input */
+.guide-chat > :first-child{margin-top:auto}
+/* with nothing to ask yet, the panel is as tall as its one line, not a full screen of empty */
+.guide-sheet.compact{height:auto;max-height:none}
+.guide-sheet.compact .guide-chat{flex:0 0 auto;max-height:none}
