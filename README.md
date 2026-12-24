@@ -6,7 +6,7 @@ A route map for accessibility needs, in Arabic (RTL) and English. Four tabs: ا�
 Three demo areas, each requested as a rectangular box holding more mapped geometry than that box (Alexandria and Al Olaya about 600 m across; Berkeley 1,050 × 750 m), all from OpenStreetMap: downtown Berkeley (California, USA), downtown Alexandria (Egypt) and Al Olaya in Riyadh (Saudi Arabia). The area picker sits at the top of the map panel.
 
 ## Run it
-Open `index.html` in a browser. No build step, no server, no packages.
+Open `index.html` in a browser. No build step and no packages. Everything except the route guide's model half runs on the page itself: the map, the routing, the contributions and the voice notes all work offline and from `file://`. The model half is one Cloudflare Worker (`worker/worker.js`, Workers AI on the free plan); when it is not reachable the guide still answers every question it can compute from the route, and says under the answer which of the two wrote it.
 
 ## Files
 | File | What it holds |
@@ -129,7 +129,10 @@ Street, building and green-space data: OpenStreetMap contributors, ODbL. Each ar
 Drop a new `data/<id>.js` that pushes one record to `window.WW_AREAS` (same fields as the existing files: id, name, short, place, bbox, osmBase, nameLang, rawTotal, namesAr, demo, osm, areas), then add one line for it to `data/areas.js` (id, file, name, short, place). No other code changes: the picker, the About numbers, the place lists, the routing and the loader all read those two files.
 
 ## Contributing without a server
-A saved contribution can be copied as plain text, with a confirmation on the card, so it can be pasted into an OpenStreetMap note or sent to someone by hand. Nothing is sent anywhere on its own: there is no backend, and the copy says the note is unreviewed.
+A saved contribution can be copied as plain text, with a confirmation on the card, so it can be pasted into an OpenStreetMap note or sent to someone by hand. Nothing is sent anywhere on its own: a contribution never leaves the device, and the copied text says the note is unreviewed.
+
+## What leaves the device
+The map, the routing, the contributions and the 5-second voice notes never leave the device. One thing does: when you ask the route guide a question, the question and the facts of the route on screen go to the Worker and to a Workers AI model that words the reply. Those facts are the need you picked (blind or low vision, wheelchair, walking at night, a small child), the two streets, and the counts and tags of the chosen and the fastest route. No account, no name, no device location and no history are sent, the Worker stores nothing, and the reply is checked against the route before it is shown. The microphone button uses the browser's own speech recognition, which in Chrome sends the audio to Google; "Listen" uses the voice already installed on the device.
 
 ## Not done yet
 Not tested with real screen readers or with people who use these routes. Contributions are saved on the device only.
