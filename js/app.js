@@ -281,7 +281,7 @@
     zoom: 1, pan: { x: 0, y: 0 }, calculating: false, errCode: '', result: null, live: '', speaking: false, voiceWait: false, voiceCode: '', speechIndex: 0, speechTotal: 0,
     contribStreet: '', answers: {}, contribCode: '', contribDelta: null, recording: false, recorded: 0, recId: '', recReady: false, recDurable: null,
     contributions: loadInit.list, contribWarn: loadInit.bad, contribSaved: true,
-    guide: { log: [], code: '', mic: false, rev: -1, open: false, mode: store.get('ww-guide-mode') === 'model' ? 'model' : 'local' }, switching: false
+    guide: { log: [], code: '', mic: false, rev: -1, open: false, mode: store.get('ww-guide-mode') === 'local' ? 'local' : 'model' }, switching: false
   };
   function saveContribs() {
     const r = store.set('ww-contributions', JSON.stringify(S.contributions));
